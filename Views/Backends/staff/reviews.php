@@ -1,5 +1,5 @@
 <?php
-$pageTitle = 'Phản hồi & Đánh giá sản phẩm';
+$pageTitle = 'Phản hồi sản phẩm';
 $activeStaffPage = 'reviews';
 require __DIR__ . '/../../Layouts/Backend/staff_header.php';
 ?>
@@ -10,6 +10,10 @@ require __DIR__ . '/../../Layouts/Backend/staff_header.php';
             <?= $escape($flash['message']) ?>
         </div>
     <?php endif; ?>
+
+    <p class="text-xs text-gray-500">
+        Nhân viên CSKH trả lời đánh giá của khách hàng và có thể chỉnh sửa phản hồi do chính mình viết. Quyền ẩn/hiện hoặc xóa đánh giá thuộc Quản trị viên.
+    </p>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
@@ -40,7 +44,11 @@ require __DIR__ . '/../../Layouts/Backend/staff_header.php';
             </div>
         <?php else: ?>
             <?php foreach ($reviews as $review): ?>
-                <?php $st = (int) $review['status']; ?>
+                <?php
+                $st = (int) $review['status'];
+                $hasReply = trim((string) ($review['staff_reply'] ?? '')) !== '';
+                $canReplyOrEdit = !$hasReply || (int) ($review['replied_by'] ?? 0) === (int) $currentStaffId;
+                ?>
                 <article class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
                     <div class="flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 pb-3">
                         <div>
@@ -61,30 +69,13 @@ require __DIR__ . '/../../Layouts/Backend/staff_header.php';
                                 <?php endif; ?>
                             </div>
                         </div>
-
-                        <div class="flex items-center gap-2">
-                            <form method="post" action="index.php?controller=staff&amp;action=review-status" class="inline">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="id" value="<?= (int) $review['id'] ?>">
-                                <input type="hidden" name="status" value="<?= $st === 1 ? 2 : 1 ?>">
-                                <button type="submit" class="rounded border border-gray-200 px-2.5 py-1 text-xs text-gray-600 hover:bg-gray-50">
-                                    <?= $st === 1 ? 'Ẩn' : 'Hiển thị' ?>
-                                </button>
-                            </form>
-                            <form method="post" action="index.php?controller=staff&amp;action=review-delete" class="inline"
-                                  data-confirm="Bạn có chắc muốn xóa đánh giá này?">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="id" value="<?= (int) $review['id'] ?>">
-                                <button type="submit" class="rounded border border-red-200 px-2.5 py-1 text-xs text-red-600 hover:bg-red-50">Xóa</button>
-                            </form>
-                        </div>
                     </div>
 
                     <p class="mt-3 rounded-xl bg-gray-50 p-3.5 text-sm text-gray-700" style="white-space: pre-line;">
                         <?= $escape($review['comment']) ?>
                     </p>
 
-                    <?php if (!empty($review['staff_reply'])): ?>
+                    <?php if ($hasReply): ?>
                         <div class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-sm text-emerald-900">
                             <p class="text-xs font-semibold text-emerald-700 mb-1">
                                 Phản hồi CSKH<?= !empty($review['staff_name']) ? ' (' . $escape($review['staff_name']) . ')' : '' ?><?= !empty($review['replied_at']) ? ' · ' . $escape(format_datetime($review['replied_at'])) : '' ?>:
@@ -93,19 +84,25 @@ require __DIR__ . '/../../Layouts/Backend/staff_header.php';
                         </div>
                     <?php endif; ?>
 
-                    <form method="post" action="index.php?controller=staff&amp;action=review-reply" class="mt-4 space-y-2">
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="id" value="<?= (int) $review['id'] ?>">
-                        <label class="block text-xs font-medium text-gray-600" for="review-reply-<?= (int) $review['id'] ?>">
-                            <?= !empty($review['staff_reply']) ? 'Chỉnh sửa phản hồi CSKH:' : 'Trả lời phản hồi sản phẩm (hiển thị công khai dưới đánh giá):' ?>
-                        </label>
-                        <textarea id="review-reply-<?= (int) $review['id'] ?>" name="staff_reply" rows="2" required minlength="3" maxlength="2000"
-                                  placeholder="Cảm ơn quý khách đã phản hồi..."
-                                  class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"><?= $escape($review['staff_reply'] ?? '') ?></textarea>
-                        <button type="submit" class="rounded-lg bg-brand-500 px-4 py-1.5 text-xs font-medium text-white hover:bg-brand-600">
-                            Gửi phản hồi CSKH
-                        </button>
-                    </form>
+                    <?php if ($canReplyOrEdit): ?>
+                        <form method="post" action="index.php?controller=staff&amp;action=review-reply" class="mt-4 space-y-2">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="id" value="<?= (int) $review['id'] ?>">
+                            <label class="block text-xs font-medium text-gray-600" for="review-reply-<?= (int) $review['id'] ?>">
+                                <?= $hasReply ? 'Chỉnh sửa phản hồi của bạn:' : 'Trả lời phản hồi sản phẩm (hiển thị công khai dưới đánh giá):' ?>
+                            </label>
+                            <textarea id="review-reply-<?= (int) $review['id'] ?>" name="staff_reply" rows="2" required minlength="3" maxlength="2000"
+                                      placeholder="Cảm ơn quý khách đã phản hồi..."
+                                      class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"><?= $escape($review['staff_reply'] ?? '') ?></textarea>
+                            <button type="submit" class="rounded-lg bg-brand-500 px-4 py-1.5 text-xs font-medium text-white hover:bg-brand-600">
+                                <?= $hasReply ? 'Cập nhật phản hồi của tôi' : 'Gửi phản hồi CSKH' ?>
+                            </button>
+                        </form>
+                    <?php else: ?>
+                        <p class="mt-3 text-xs italic text-gray-400">
+                            Đánh giá này đã được phản hồi bởi <?= $escape($review['staff_name'] ?: 'nhân viên khác') ?>. Bạn chỉ được chỉnh sửa phản hồi do chính mình viết.
+                        </p>
+                    <?php endif; ?>
                 </article>
             <?php endforeach; ?>
         <?php endif; ?>

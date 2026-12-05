@@ -32,7 +32,7 @@ class ContactController
             $old['phone'] = trim($_POST['phone'] ?? '');
             $old['message'] = trim($_POST['message'] ?? '');
 
-            if (!$this->hasValidCsrfToken()) {
+            if (!csrf_verify()) {
                 $error = 'Phiên gửi biểu mẫu không hợp lệ. Vui lòng thử lại.';
             } elseif (mb_strlen($old['fullname'], 'UTF-8') < 2 || mb_strlen($old['fullname'], 'UTF-8') > 100) {
                 $error = 'Họ tên phải có từ 2 đến 100 ký tự.';
@@ -56,23 +56,9 @@ class ContactController
             }
         }
 
-        $csrfToken = $this->csrfToken();
+        $csrfToken = csrf_token();
         $pageTitle = 'Liên hệ';
         $currentPage = 'contact';
         require __DIR__ . '/../Views/Frontends/contact/index.php';
-    }
-
-    private function csrfToken()
-    {
-        if (empty($_SESSION['csrf_token'])) {
-            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-        }
-        return $_SESSION['csrf_token'];
-    }
-
-    private function hasValidCsrfToken()
-    {
-        return isset($_POST['csrf_token'], $_SESSION['csrf_token'])
-            && hash_equals($_SESSION['csrf_token'], $_POST['csrf_token']);
     }
 }

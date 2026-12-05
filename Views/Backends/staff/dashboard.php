@@ -5,7 +5,7 @@ require __DIR__ . '/../../Layouts/Backend/staff_header.php';
 ?>
 
 <div class="space-y-6">
-    <section class="admin-dashboard-grid">
+    <section class="grid grid-cols-1 gap-5 md:grid-cols-3">
         <article class="rounded-2xl border border-gray-200 bg-white p-5">
             <div class="flex items-center justify-between">
                 <h2 class="text-xs font-medium uppercase tracking-wider text-gray-500">Liên hệ chờ xử lý</h2>
@@ -16,7 +16,7 @@ require __DIR__ . '/../../Layouts/Backend/staff_header.php';
             <p class="mt-3 text-3xl font-bold text-gray-800"><?= (int) $unprocessedContacts ?></p>
             <p class="mt-2 text-xs text-gray-500">
                 Tổng <?= (int) $totalContacts ?> liên hệ ·
-                <a href="index.php?controller=staff&amp;action=contacts&amp;status=0" class="text-brand-500 hover:underline">Xử lý ngay &rarr;</a>
+                <a href="index.php?controller=staff&amp;action=contacts&amp;status=0" class="text-brand-500 hover:underline">Trả lời ngay &rarr;</a>
             </p>
         </article>
 
@@ -45,20 +45,6 @@ require __DIR__ . '/../../Layouts/Backend/staff_header.php';
             <p class="mt-2 text-xs text-gray-500">
                 Tổng <?= (int) $totalReviews ?> đánh giá ·
                 <a href="index.php?controller=staff&amp;action=reviews&amp;filter=unreplied" class="text-brand-500 hover:underline">Phản hồi &rarr;</a>
-            </p>
-        </article>
-
-        <article class="rounded-2xl border border-gray-200 bg-white p-5">
-            <div class="flex items-center justify-between">
-                <h2 class="text-xs font-medium uppercase tracking-wider text-gray-500">Bình luận bài viết</h2>
-                <?php if (!empty($hiddenComments)): ?>
-                    <span class="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-700"><?= (int) $hiddenComments ?> đã gỡ</span>
-                <?php endif; ?>
-            </div>
-            <p class="mt-3 text-3xl font-bold text-gray-800"><?= (int) ($visibleComments ?? 0) ?></p>
-            <p class="mt-2 text-xs text-gray-500">
-                Đang hiển thị (Tổng <?= (int) $totalComments ?>) ·
-                <a href="index.php?controller=staff&amp;action=comments" class="text-brand-500 hover:underline">Xem &amp; gỡ vi phạm &rarr;</a>
             </p>
         </article>
     </section>

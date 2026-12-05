@@ -102,7 +102,10 @@
                             </div>
                         <?php else: ?>
                             <div class="alert alert-light border small mb-0">
-                                Tài khoản <strong>Quản trị viên</strong> không gửi yêu cầu liên hệ khách hàng. Việc tiếp nhận và trả lời liên hệ thuộc về <strong>Nhân viên CSKH</strong>.
+                                <p class="mb-2">Tài khoản <strong>Quản trị viên</strong> không gửi yêu cầu liên hệ khách hàng.</p>
+                                <a class="btn btn-outline-primary btn-sm" href="index.php?controller=admin&amp;action=contacts">
+                                    Quản lý liên hệ tại trang Quản trị &rarr;
+                                </a>
                             </div>
                         <?php endif; ?>
                     </div>

@@ -3,15 +3,16 @@
 /**
  * Phân quyền tách biệt rõ ràng 3 vai trò:
  *   - ROLE_ADMIN  (0): Quản trị viên hệ thống (Sản phẩm, Danh mục, Đơn hàng, Bài viết,
- *                      Giới thiệu, Bảng giá, Cấu hình, Quản lý tài khoản).
- *                      KHÔNG mua hàng/giỏ hàng và KHÔNG vào kênh CSKH.
+ *                      Giới thiệu, Bảng giá, Cấu hình, Quản lý tài khoản, và kiểm duyệt:
+ *                      Quản lý/Xóa Hỏi/Đáp FAQ, Ẩn/Xóa Phản hồi sản phẩm, Gỡ/Xóa Bình luận,
+ *                      Quản lý/Xóa Liên hệ).
+ *                      KHÔNG mua hàng/giỏ hàng và KHÔNG vào kênh trả lời CSKH.
  *   - ROLE_MEMBER (1): Thành viên / Khách hàng (Mua hàng, Đơn hàng của tôi,
  *                      Đánh giá sản phẩm, Bình luận, Đặt câu hỏi FAQ, Liên hệ).
  *                      KHÔNG vào trang Quản trị hay kênh CSKH.
- *   - ROLE_STAFF  (2): Nhân viên Chăm sóc khách hàng (Giải quyết & trả lời Liên hệ,
- *                      Trả lời FAQ người dùng gửi, Phản hồi đánh giá sản phẩm,
- *                      Kiểm duyệt bình luận).
- *                      KHÔNG mua hàng/giỏ hàng và KHÔNG vào trang Quản trị hệ thống.
+ *   - ROLE_STAFF  (2): Nhân viên Chăm sóc khách hàng (chỉ trả lời và sửa câu trả lời của mình
+ *                      tại 3 mục: Giải quyết liên hệ, Trả lời FAQ, Phản hồi sản phẩm).
+ *                      KHÔNG ẩn/xóa dữ liệu, KHÔNG quản lý bình luận, KHÔNG mua hàng và KHÔNG vào Admin.
  */
 if (!class_exists('Permission')) {
     class Permission
@@ -28,6 +29,13 @@ if (!class_exists('Permission')) {
         public static function setDb(PDO $db)
         {
             self::$db = $db;
+            self::$user = null;
+            self::$loaded = false;
+        }
+
+        /** Xóa cache người dùng hiện tại trong request (gọi sau khi cập nhật hồ sơ). */
+        public static function refresh()
+        {
             self::$user = null;
             self::$loaded = false;
         }
@@ -120,13 +128,12 @@ if (!class_exists('Permission')) {
         {
             return self::role() === self::ROLE_STAFF;
         }
-
-        /** Chỉ khách vãng lai hoặc Thành viên (role = 1) mới được mua hàng / dùng giỏ hàng. */
+        /** Chỉ có Thành viên mới có quyền mua/thêm giỏ hàng */
         public static function canShop()
         {
             $role = self::role();
 
-            return $role === null || $role === self::ROLE_MEMBER;
+            return $role === self::ROLE_MEMBER;
         }
 
         /** Bắt buộc đăng nhập (bất kỳ vai trò nào, ví dụ trang Hồ sơ cá nhân). */
@@ -183,7 +190,7 @@ if (!class_exists('Permission')) {
             return self::user();
         }
 
-        /** Bắt buộc Khách vãng lai hoặc Thành viên (chặn Quản trị viên & Nhân viên CSKH mua hàng). */
+        /** Bắt buộc Thành viên (chặn Quản trị viên & Nhân viên CSKH mua hàng). */
         public static function requireCustomer($message = 'Tài khoản Quản trị viên và Nhân viên CSKH chỉ phục vụ quản lý/hỗ trợ, không được thực hiện chức năng mua hàng.')
         {
             if (!self::canShop()) {
@@ -260,20 +267,9 @@ if (!class_exists('Permission')) {
         private static function currentUrl()
         {
             $uri = $_SERVER['REQUEST_URI'] ?? '';
-
-            // Chỉ lưu URL tương đối, bỏ host và scheme để tránh open redirect.
-            $path = parse_url($uri, PHP_URL_PATH) ?: 'index.php';
             $query = parse_url($uri, PHP_URL_QUERY);
-            $script = basename((string) $path);
-            if ($script !== 'index.php') {
-                $path = 'index.php';
-            }
-            $url = ltrim($path, '/');
-            if ($url === '' || strpos($url, 'index.php') !== 0) {
-                $url = 'index.php';
-            }
 
-            return $query ? $url . '?' . $query : $url;
+            return $query ? 'index.php?' . $query : 'index.php';
         }
     }
 }

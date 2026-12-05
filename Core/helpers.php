@@ -141,12 +141,13 @@ if (!function_exists('upload_image')) {
      * Chỉ chấp nhận JPG/PNG/WebP, tối đa 2 MB, kiểm tra thật bằng finfo + getimagesize
      * (không tin phần mở rộng hay Content-Type do trình duyệt gửi).
      *
-     * @param array|null $file    Phần tử trong $_FILES.
-     * @param string     $folder  Thư mục con trong Public/uploads (mặc định "products").
-     * @param string|null $error  Nhận thông báo lỗi nếu có.
+     * @param array|null  $file     Phần tử trong $_FILES.
+     * @param string      $folder   Thư mục con trong Public/uploads (mặc định "products").
+     * @param string|null $error    Nhận thông báo lỗi nếu có.
+     * @param bool        $allowIco Cho phép thêm định dạng ICO (dùng cho favicon).
      * @return string|null Tên tệp đã lưu, hoặc null nếu không có tệp / có lỗi.
      */
-    function upload_image($file, $folder = 'products', &$error = null)
+    function upload_image($file, $folder = 'products', &$error = null, $allowIco = false)
     {
         $error = null;
 
@@ -176,14 +177,15 @@ if (!function_exists('upload_image')) {
             'image/png' => 'png',
             'image/webp' => 'webp',
         ];
-        if (!isset($extensions[$mimeType])) {
-            $error = 'Chỉ chấp nhận ảnh JPG, PNG hoặc WebP.';
 
+        if (!isset($extensions[$mimeType])) {
+            $error =  'Chỉ chấp nhận ảnh JPG, PNG, WebP hoặc ICO.';
             return null;
         }
 
         $imageInfo = @getimagesize($file['tmp_name']);
-        if ($imageInfo === false || ($imageInfo['mime'] ?? '') !== $mimeType) {
+        $detectedMime = is_array($imageInfo) ? ($imageInfo['mime'] ?? '') : '';
+        if ($imageInfo === false || ($extensions[$detectedMime] ?? '') !== $extensions[$mimeType]) {
             $error = 'Tệp tải lên không phải là ảnh hợp lệ.';
 
             return null;

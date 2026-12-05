@@ -57,6 +57,34 @@ require __DIR__ . '/../Layouts/Backend/header.php';
         </article>
     </section>
 
+    <!-- Kiểm duyệt & Tương tác nhanh -->
+    <section class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <a href="index.php?controller=adminFaq&amp;action=index"
+           class="rounded-2xl border border-gray-200 bg-white p-4 transition hover:border-brand-500">
+            <p class="text-xs font-medium text-gray-500">Hỏi / Đáp (FAQ)</p>
+            <p class="mt-1 text-2xl font-bold text-gray-800"><?= (int) ($totalFaqs ?? 0) ?></p>
+            <p class="mt-1 text-xs text-brand-500">Quản lý &amp; xóa FAQ &rarr;</p>
+        </a>
+        <a href="index.php?controller=admin&amp;action=reviews"
+           class="rounded-2xl border border-gray-200 bg-white p-4 transition hover:border-brand-500">
+            <p class="text-xs font-medium text-gray-500">Phản hồi sản phẩm</p>
+            <p class="mt-1 text-2xl font-bold text-gray-800"><?= (int) ($totalReviews ?? 0) ?></p>
+            <p class="mt-1 text-xs text-brand-500">Ẩn / xóa phản hồi &rarr;</p>
+        </a>
+        <a href="index.php?controller=admin&amp;action=comments"
+           class="rounded-2xl border border-gray-200 bg-white p-4 transition hover:border-brand-500">
+            <p class="text-xs font-medium text-gray-500">Bình luận bài viết</p>
+            <p class="mt-1 text-2xl font-bold text-gray-800"><?= (int) ($totalComments ?? 0) ?></p>
+            <p class="mt-1 text-xs text-brand-500">Gỡ / xóa bình luận &rarr;</p>
+        </a>
+        <a href="index.php?controller=admin&amp;action=contacts"
+           class="rounded-2xl border border-gray-200 bg-white p-4 transition hover:border-brand-500">
+            <p class="text-xs font-medium text-gray-500">Liên hệ khách hàng</p>
+            <p class="mt-1 text-2xl font-bold text-gray-800"><?= (int) ($totalContacts ?? 0) ?></p>
+            <p class="mt-1 text-xs text-brand-500">Quản lý &amp; xóa liên hệ &rarr;</p>
+        </a>
+    </section>
+
     <!-- Recent Orders Table -->
     <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
         <div class="flex items-center justify-between border-b border-gray-200 px-5 py-4">
