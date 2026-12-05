@@ -4,7 +4,6 @@ class AdminController
 {
     private $db;
     private $userModel;
-    private $contactModel;
     private $settingModel;
     private $pricingModel;
     private $currentUser;
@@ -14,12 +13,10 @@ class AdminController
         $this->db = $db;
 
         require_once __DIR__ . '/../Models/UserModel.php';
-        require_once __DIR__ . '/../Models/ContactModel.php';
         require_once __DIR__ . '/../Models/SettingModel.php';
         require_once __DIR__ . '/../Models/PricingModel.php';
 
         $this->userModel = new UserModel($db);
-        $this->contactModel = new ContactModel($db);
         $this->settingModel = new SettingModel($db);
         $this->pricingModel = new PricingModel($db);
 
@@ -102,71 +99,6 @@ class AdminController
         }
 
         redirect('index.php?controller=admin&action=users');
-    }
-
-    public function contacts()
-    {
-        $pageTitle = 'Quản lý liên hệ';
-        $activeAdminPage = 'contacts';
-
-        $statusFilter = isset($_GET['status']) && $_GET['status'] !== '' ? (int) $_GET['status'] : null;
-        $page = max(1, (int) ($_GET['page'] ?? 1));
-        $perPage = 8;
-
-        $totalItems = $this->contactModel->countAll($statusFilter);
-        $totalPages = max(1, (int) ceil($totalItems / $perPage));
-        if ($page > $totalPages) {
-            $page = $totalPages;
-        }
-
-        $contacts = $this->contactModel->getPaginated($page, $perPage, $statusFilter);
-        $unprocessedCount = $this->contactModel->countUnprocessed();
-
-        $success = $_SESSION['admin_success'] ?? null;
-        $error = $_SESSION['admin_error'] ?? null;
-        unset($_SESSION['admin_success'], $_SESSION['admin_error']);
-
-        require __DIR__ . '/../Views/Backends/contacts/index.php';
-    }
-
-    public function updateContactStatus()
-    {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$this->hasValidCsrfToken()) {
-            $_SESSION['admin_error'] = 'Yêu cầu không hợp lệ hoặc đã hết hạn.';
-            header('Location: index.php?controller=admin&action=contacts');
-            exit;
-        }
-
-        $id = (int) ($_POST['id'] ?? 0);
-        $newStatus = (int) ($_POST['status'] ?? 0);
-
-        if ($id > 0 && in_array($newStatus, [0, 1], true)) {
-            $this->contactModel->updateStatus($id, $newStatus, $this->currentUser['id']);
-            $_SESSION['admin_success'] = 'Đã cập nhật trạng thái liên hệ thành công.';
-        } else {
-            $_SESSION['admin_error'] = 'Dữ liệu cập nhật không hợp lệ.';
-        }
-
-        header('Location: index.php?controller=admin&action=contacts');
-        exit;
-    }
-
-    public function deleteContact()
-    {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$this->hasValidCsrfToken()) {
-            $_SESSION['admin_error'] = 'Yêu cầu không hợp lệ hoặc đã hết hạn.';
-            header('Location: index.php?controller=admin&action=contacts');
-            exit;
-        }
-
-        $id = (int) ($_POST['id'] ?? 0);
-        if ($id > 0) {
-            $this->contactModel->delete($id);
-            $_SESSION['admin_success'] = 'Đã xóa liên hệ thành công.';
-        }
-
-        header('Location: index.php?controller=admin&action=contacts');
-        exit;
     }
 
     public function settings()
