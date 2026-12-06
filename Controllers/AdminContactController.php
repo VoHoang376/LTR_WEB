@@ -3,17 +3,16 @@
 require_once __DIR__ . '/../Models/ContactModel.php';
 
 /**
- * Quản trị viên (role = 0): Quản lý, đổi trạng thái và xóa yêu cầu liên hệ khách hàng.
- * (Việc trực tiếp trả lời khách hàng thuộc Nhân viên CSKH trong StaffController.)
+ * Quản trị viên (role = 0): Theo dõi danh sách và xóa yêu cầu liên hệ khách hàng.
+ * Trạng thái Đã phản hồi chỉ được cập nhật tự động khi Nhân viên CSKH gửi phản hồi thành công.
  */
 class AdminContactController
 {
     private $contactModel;
-    private $currentUser;
 
     public function __construct(PDO $db)
     {
-        $this->currentUser = Permission::requireAdmin();
+        Permission::requireAdmin();
         $this->contactModel = new ContactModel($db);
     }
 
@@ -33,26 +32,6 @@ class AdminContactController
         $flash = flash_get('admin_contacts');
 
         require __DIR__ . '/../Views/Backends/contacts/index.php';
-    }
-
-    public function updateStatus()
-    {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !csrf_verify()) {
-            flash_set('admin_contacts', 'Yêu cầu không hợp lệ hoặc phiên đã hết hạn.', 'danger');
-            redirect('index.php?controller=admin&action=contacts');
-        }
-
-        $id = (int) ($_POST['id'] ?? 0);
-        $newStatus = (int) ($_POST['status'] ?? 0);
-
-        if ($id > 0 && in_array($newStatus, [0, 1], true)) {
-            $this->contactModel->updateStatus($id, $newStatus, (int) $this->currentUser['id']);
-            flash_set('admin_contacts', 'Đã cập nhật trạng thái liên hệ #' . $id . '.', 'success');
-        } else {
-            flash_set('admin_contacts', 'Dữ liệu cập nhật không hợp lệ.', 'danger');
-        }
-
-        redirect('index.php?controller=admin&action=contacts');
     }
 
     public function delete()

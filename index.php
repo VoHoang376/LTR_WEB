@@ -275,8 +275,6 @@ if ($controller === 'admin') {
         'review-status' => ['AdminReviewController', 'updateStatus'],
         'review-delete' => ['AdminReviewController', 'delete'],
         'contacts' => ['AdminContactController', 'index'],
-        'contact-status' => ['AdminContactController', 'updateStatus'],
-        'contact_status' => ['AdminContactController', 'updateStatus'],
         'contact-delete' => ['AdminContactController', 'delete'],
         'contact_delete' => ['AdminContactController', 'delete'],
     ];

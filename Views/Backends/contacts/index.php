@@ -12,7 +12,7 @@ require __DIR__ . '/../../Layouts/Backend/header.php';
     <?php endif; ?>
 
     <p class="text-xs text-gray-500">
-        Quản trị viên theo dõi danh sách liên hệ, kiểm tra nội dung đã phản hồi bởi Nhân viên CSKH, cập nhật trạng thái và xóa các liên hệ rác/spam.
+        Trạng thái liên hệ chỉ tự động chuyển sang <strong>Đã phản hồi</strong> khi Nhân viên CSKH gửi lưu phản hồi thành công. Quản trị viên theo dõi danh sách, nội dung phản hồi và có quyền xóa các liên hệ rác/spam.
     </p>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
@@ -86,24 +86,14 @@ require __DIR__ . '/../../Layouts/Backend/header.php';
                                     <?php endif; ?>
                                 </td>
                                 <td class="px-4 py-3.5 text-right whitespace-nowrap">
-                                    <div class="flex items-center justify-end gap-2">
-                                        <form method="post" action="index.php?controller=admin&amp;action=contact-status" class="inline">
-                                            <?= csrf_field() ?>
-                                            <input type="hidden" name="id" value="<?= (int) $contact['id'] ?>">
-                                            <input type="hidden" name="status" value="<?= (int) $contact['status'] === 1 ? 0 : 1 ?>">
-                                            <button type="submit" class="rounded border border-gray-200 px-2.5 py-1 text-xs text-gray-600 hover:bg-gray-100">
-                                                <?= (int) $contact['status'] === 1 ? 'Chưa xử lý' : 'Đã xử lý' ?>
-                                            </button>
-                                        </form>
-                                        <form method="post" action="index.php?controller=admin&amp;action=contact-delete" class="inline"
-                                              data-confirm="Bạn có chắc muốn xóa vĩnh viễn liên hệ này?">
-                                            <?= csrf_field() ?>
-                                            <input type="hidden" name="id" value="<?= (int) $contact['id'] ?>">
-                                            <button type="submit" class="rounded border border-red-200 px-2.5 py-1 text-xs text-red-600 hover:bg-red-50">
-                                                Xóa
-                                            </button>
-                                        </form>
-                                    </div>
+                                    <form method="post" action="index.php?controller=admin&amp;action=contact-delete" class="inline"
+                                          data-confirm="Bạn có chắc muốn xóa vĩnh viễn liên hệ này?">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="id" value="<?= (int) $contact['id'] ?>">
+                                        <button type="submit" class="rounded border border-red-200 px-2.5 py-1 text-xs text-red-600 hover:bg-red-50">
+                                            Xóa
+                                        </button>
+                                    </form>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

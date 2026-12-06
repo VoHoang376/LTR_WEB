@@ -60,7 +60,7 @@ class AboutController extends BaseController
 
     public function store()
     {
-        $admin = $this->requireAdmin();
+        $this->requireAdmin();
         $this->requirePost();
         $section = $this->readSectionInput();
         $error = $this->validateCsrfAndSection($section);
@@ -240,8 +240,10 @@ class AboutController extends BaseController
         if (!$this->hasValidCsrfToken()) {
             return 'Phiên biểu mẫu không hợp lệ. Vui lòng tải lại trang.';
         }
-        if (mb_strlen($section['section_title'], 'UTF-8') < 2
-            || mb_strlen($section['section_title'], 'UTF-8') > 255) {
+        if (
+            mb_strlen($section['section_title'], 'UTF-8') < 2
+            || mb_strlen($section['section_title'], 'UTF-8') > 255
+        ) {
             return 'Tiêu đề phải có từ 2 đến 255 ký tự.';
         }
         if (strlen($section['content']) > 200000) {
@@ -307,8 +309,10 @@ class AboutController extends BaseController
 
     private function deleteStoredImage($imagePath)
     {
-        if (!is_string($imagePath)
-            || !preg_match('/^about\/[a-f0-9]{32}\.(jpg|png|webp)$/', $imagePath)) {
+        if (
+            !is_string($imagePath)
+            || !preg_match('/^about\/[a-f0-9]{32}\.(jpg|png|webp)$/', $imagePath)
+        ) {
             return;
         }
 

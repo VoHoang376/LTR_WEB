@@ -78,7 +78,7 @@ Tài khoản đăng ký mới luôn có `role = 1` (Thành viên). Quản trị 
 | Quản lý Hỏi / Đáp FAQ (thêm, sửa, ẩn/hiện, xóa) | `index.php?controller=adminFaq&action=index` *(hoặc `admin&action=faqs`)* | `FaqController` |
 | Quản lý phản hồi sản phẩm (ẩn/hiện chủ động, xóa) | `index.php?controller=admin&action=reviews` | `AdminReviewController` |
 | Quản lý bình luận bài viết (gỡ/ẩn, khôi phục, xóa) | `index.php?controller=admin&action=comments` | `CommentController` |
-| Quản lý liên hệ khách hàng (xem, đổi trạng thái, xóa) | `index.php?controller=admin&action=contacts` | `AdminContactController` |
+| Quản lý liên hệ khách hàng (xem phản hồi CSKH, xóa) | `index.php?controller=admin&action=contacts` | `AdminContactController` |
 | Quản lý tài khoản & Phân quyền | `index.php?controller=admin&action=users` | `AdminController` |
 | Cấu hình website (thông tin chung, logo, favicon) | `index.php?controller=admin&action=settings` | `AdminController` |
 

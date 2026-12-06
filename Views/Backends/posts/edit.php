@@ -1,5 +1,5 @@
 <?php
-$pageTitle = 'Chá»‰nh sá»­a bÃ i viáº¿t';
+$pageTitle = 'Chỉnh sửa bài viết';
 $activeAdminPage = 'posts';
 require __DIR__ . '/../../Layouts/Backend/header.php';
 ?>
@@ -19,7 +19,7 @@ require __DIR__ . '/../../Layouts/Backend/header.php';
 
             <div>
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300" for="post-title">
-                    TiÃªu Ä‘á» bÃ i viáº¿t <span class="text-red-500">*</span>
+                    Tiêu đề bài viết <span class="text-red-500">*</span>
                 </label>
                 <input type="text" id="post-title" name="title" value="<?= $escape($post['title']) ?>"
                     minlength="3" maxlength="255" required
@@ -29,7 +29,7 @@ require __DIR__ . '/../../Layouts/Backend/header.php';
             <div class="grid gap-4 md:grid-cols-2">
                 <div>
                     <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300" for="post-slug">
-                        ÄÆ°á»ng dáº«n (Slug)
+                        Đường dẫn (Slug)
                     </label>
                     <input type="text" id="post-slug" name="slug" value="<?= $escape($post['slug']) ?>"
                         maxlength="255" required
@@ -37,19 +37,19 @@ require __DIR__ . '/../../Layouts/Backend/header.php';
                 </div>
                 <div>
                     <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300" for="post-status">
-                        Tráº¡ng thÃ¡i
+                        Trạng thái
                     </label>
                     <select id="post-status" name="status"
                         class="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none">
-                        <option value="1" <?= (string) ($post['status'] ?? '1') === '1' ? 'selected' : '' ?>>ÄÃ£ xuáº¥t báº£n</option>
-                        <option value="0" <?= (string) ($post['status'] ?? '1') === '0' ? 'selected' : '' ?>>Báº£n nhÃ¡p</option>
+                        <option value="1" <?= (string) ($post['status'] ?? '1') === '1' ? 'selected' : '' ?>>Đã xuất bản</option>
+                        <option value="0" <?= (string) ($post['status'] ?? '1') === '0' ? 'selected' : '' ?>>Bản nháp</option>
                     </select>
                 </div>
             </div>
 
             <div>
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300" for="post-summary">
-                    TÃ³m táº¯t ngáº¯n
+                    Tóm tắt ngắn
                 </label>
                 <textarea id="post-summary" name="summary" rows="2"
                     class="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none"><?= $escape($post['summary'] ?? '') ?></textarea>
@@ -57,7 +57,7 @@ require __DIR__ . '/../../Layouts/Backend/header.php';
 
             <div>
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300" for="post-content">
-                    Ná»™i dung chi tiáº¿t <span class="text-red-500">*</span>
+                    Nội dung chi tiết <span class="text-red-500">*</span>
                 </label>
                 <textarea id="post-content" name="content" rows="8" minlength="10" required
                     class="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none"><?= $escape($post['content']) ?></textarea>
@@ -65,17 +65,17 @@ require __DIR__ . '/../../Layouts/Backend/header.php';
 
             <div>
                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300" for="post-thumbnail">
-                    Thay áº£nh Ä‘áº¡i diá»‡n má»›i (JPG, PNG, WebP â€“ tá»‘i Ä‘a 2 MB; Ä‘á»ƒ trá»‘ng náº¿u giá»¯ áº£nh cÅ©)
+                    Thay ảnh đại diện mới (JPG, PNG, WebP – tối đa 2 MB; để trống nếu giữ ảnh cũ)
                 </label>
                 <input type="file" id="post-thumbnail" name="thumbnail" accept="image/jpeg,image/png,image/webp"
                     class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
                 <?php if (!empty($post['thumbnail'])): ?>
                     <div class="mt-3 flex items-center justify-between gap-3 rounded-lg border border-gray-200 bg-gray-50 p-2.5">
                         <img src="<?= $escape(upload_url($post['thumbnail'], 'posts')) ?>"
-                            alt="áº¢nh hiá»‡n táº¡i" class="h-20 rounded-lg border border-gray-200 object-cover">
+                            alt="Ảnh hiện tại" class="h-20 rounded-lg border border-gray-200 object-cover">
                         <label class="flex items-center gap-2 text-xs font-medium text-red-600 cursor-pointer select-none">
                             <input type="checkbox" name="remove_thumbnail" value="1" class="h-4 w-4 rounded border-gray-300 text-red-600">
-                            <span>Gá»¡ áº£nh Ä‘áº¡i diá»‡n (vá» khÃ´ng cÃ³ áº£nh / máº·c Ä‘á»‹nh)</span>
+                            <span>Gỡ ảnh đại diện (về không có ảnh / mặc định)</span>
                         </label>
                     </div>
                 <?php endif; ?>
@@ -84,7 +84,7 @@ require __DIR__ . '/../../Layouts/Backend/header.php';
             <div class="grid gap-4 md:grid-cols-2">
                 <div>
                     <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300" for="post-keywords">
-                        Tá»« khÃ³a SEO (Meta Keywords)
+                        Từ khóa SEO (Meta Keywords)
                     </label>
                     <input type="text" id="post-keywords" name="meta_keywords" value="<?= $escape($post['meta_keywords'] ?? '') ?>"
                         maxlength="255"
@@ -92,7 +92,7 @@ require __DIR__ . '/../../Layouts/Backend/header.php';
                 </div>
                 <div>
                     <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300" for="post-meta-desc">
-                        MÃ´ táº£ SEO (Meta Description)
+                        Mô tả SEO (Meta Description)
                     </label>
                     <input type="text" id="post-meta-desc" name="meta_description" value="<?= $escape($post['meta_description'] ?? '') ?>"
                         maxlength="320"
@@ -102,11 +102,11 @@ require __DIR__ . '/../../Layouts/Backend/header.php';
 
             <div class="flex flex-wrap gap-3 pt-2">
                 <button type="submit" class="rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600">
-                    Cáº­p nháº­t bÃ i viáº¿t
+                    Cập nhật bài viết
                 </button>
                 <a href="index.php?controller=admin&amp;action=posts"
                     class="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
-                    Quay láº¡i
+                    Quay lại
                 </a>
             </div>
         </form>
