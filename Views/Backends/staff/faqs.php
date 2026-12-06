@@ -1,5 +1,5 @@
 <?php
-$pageTitle = 'Trả lời & Quản lý Hỏi/Đáp (FAQ)';
+$pageTitle = 'Trả lời Hỏi / Đáp (FAQ)';
 $activeStaffPage = 'faqs';
 require __DIR__ . '/../../Layouts/Backend/staff_header.php';
 ?>
@@ -10,6 +10,10 @@ require __DIR__ . '/../../Layouts/Backend/staff_header.php';
             <?= $escape($flash['message']) ?>
         </div>
     <?php endif; ?>
+
+    <p class="text-xs text-gray-500">
+        Nhân viên CSKH chỉ có quyền trả lời câu hỏi chưa được giải đáp và chỉnh sửa câu trả lời do chính mình viết. Quyền thêm, ẩn/hiện chủ động và xóa câu hỏi thuộc Quản trị viên.
+    </p>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
@@ -30,10 +34,7 @@ require __DIR__ . '/../../Layouts/Backend/staff_header.php';
                 Đã ẩn
             </a>
         </div>
-        <a href="index.php?controller=staff&amp;action=faq-create"
-           class="inline-flex items-center rounded-lg bg-brand-500 px-4 py-2 text-xs font-medium text-white hover:bg-brand-600">
-            + Thêm FAQ mới
-        </a>
+        <span class="text-xs text-gray-500">Trang <?= (int) $pagination['page'] ?> / <?= (int) $pagination['totalPages'] ?> (<?= (int) $pagination['total'] ?> câu hỏi)</span>
     </div>
 
     <section class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
@@ -53,7 +54,11 @@ require __DIR__ . '/../../Layouts/Backend/staff_header.php';
                         <tr><td colspan="5" class="px-4 py-8 text-center text-gray-400">Chưa có câu hỏi nào.</td></tr>
                     <?php else: ?>
                         <?php foreach ($faqs as $faq): ?>
-                            <?php $st = (int) $faq['status']; ?>
+                            <?php
+                            $st = (int) $faq['status'];
+                            $hasAnswer = trim((string) ($faq['answer'] ?? '')) !== '';
+                            $isOwnAnswer = $hasAnswer && (int) ($faq['answered_by'] ?? 0) === (int) $currentStaffId;
+                            ?>
                             <tr>
                                 <td class="px-4 py-3.5 max-w-md">
                                     <div class="font-medium text-gray-800"><?= $escape($faq['question']) ?></div>
@@ -61,7 +66,7 @@ require __DIR__ . '/../../Layouts/Backend/staff_header.php';
                                         Gửi bởi: <?= $escape($faq['asker_name'] ?: ($faq['creator_name'] ?: 'Khách')) ?>
                                         <?= !empty($faq['asker_email']) ? ' (' . $escape($faq['asker_email']) . ')' : '' ?>
                                     </div>
-                                    <?php if (!empty($faq['answer'])): ?>
+                                    <?php if ($hasAnswer): ?>
                                         <div class="mt-1 text-xs text-gray-500 truncate">Trả lời: <?= $escape(excerpt($faq['answer'], 90)) ?></div>
                                     <?php endif; ?>
                                 </td>
@@ -79,18 +84,19 @@ require __DIR__ . '/../../Layouts/Backend/staff_header.php';
                                     <?= $escape($faq['staff_name'] ?: '—') ?>
                                 </td>
                                 <td class="px-4 py-3.5 text-right whitespace-nowrap">
-                                    <div class="flex items-center justify-end gap-2">
+                                    <?php if (!$hasAnswer): ?>
                                         <a href="index.php?controller=staff&amp;action=faq-edit&amp;id=<?= (int) $faq['id'] ?>"
-                                           class="rounded-lg <?= $st === 0 ? 'bg-brand-500 text-white px-3 py-1' : 'border border-gray-200 px-2.5 py-1 text-brand-500 hover:bg-gray-50' ?> text-xs font-medium">
-                                            <?= $st === 0 ? 'Trả lời ngay' : 'Sửa' ?>
+                                           class="inline-flex items-center rounded-lg bg-brand-500 px-3 py-1 text-xs font-medium text-white hover:bg-brand-600">
+                                            Trả lời ngay
                                         </a>
-                                        <form method="post" action="index.php?controller=staff&amp;action=faq-delete"
-                                              data-confirm="Bạn có chắc muốn xóa câu hỏi này?">
-                                            <?= csrf_field() ?>
-                                            <input type="hidden" name="id" value="<?= (int) $faq['id'] ?>">
-                                            <button type="submit" class="rounded border border-red-200 px-2 py-1 text-xs text-red-600 hover:bg-red-50">Xóa</button>
-                                        </form>
-                                    </div>
+                                    <?php elseif ($isOwnAnswer): ?>
+                                        <a href="index.php?controller=staff&amp;action=faq-edit&amp;id=<?= (int) $faq['id'] ?>"
+                                           class="inline-flex items-center rounded-lg border border-gray-200 px-2.5 py-1 text-xs font-medium text-brand-500 hover:bg-gray-50">
+                                            Sửa câu trả lời
+                                        </a>
+                                    <?php else: ?>
+                                        <span class="text-xs italic text-gray-400">Đã có người trả lời</span>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

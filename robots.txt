@@ -1,10 +1,11 @@
 User-agent: *
-Disallow: /index.php?controller=admin
-Disallow: /Config/
-Disallow: /Models/
-Disallow: /Controllers/
-Disallow: /Views/
-Allow: /Public/
-Allow: /index.php
+Disallow: LTR_WEB/index.php?controller=admin
+Disallow: LTR_WEB/index.php?controller=staff
+Disallow: LTR_WEB/Config/
+Disallow: LTR_WEB/Models/
+Disallow: LTR_WEB/Controllers/
+Disallow: LTR_WEB/Views/
+Allow: LTR_WEB/Public/
+Allow: LTR_WEB/index.php
 
 Sitemap: http://localhost/LTR_WEB/sitemap.xml

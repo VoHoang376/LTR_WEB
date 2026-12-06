@@ -176,7 +176,10 @@ require __DIR__ . '/../Layouts/Frontend/header.php';
                     </div>
                 <?php else: ?>
                     <div class="alert alert-light border small mb-0">
-                        Tài khoản <strong>Quản trị viên</strong> không gửi câu hỏi khách hàng. Nghiệp vụ trả lời FAQ thuộc về Nhân viên CSKH.
+                        <p class="mb-2">Tài khoản <strong>Quản trị viên</strong> không gửi câu hỏi như khách hàng.</p>
+                        <a href="index.php?controller=adminFaq&amp;action=index" class="btn btn-outline-primary btn-sm">
+                            Quản lý Hỏi / Đáp (FAQ) &rarr;
+                        </a>
                     </div>
                 <?php endif; ?>
             </div>

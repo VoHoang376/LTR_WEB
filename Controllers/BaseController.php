@@ -11,48 +11,17 @@ abstract class BaseController
 
     protected function requireAdmin()
     {
-        if (empty($_SESSION['user_id'])) {
-            header('Location: index.php?controller=auth&action=login');
-            exit;
-        }
-
-        require_once __DIR__ . '/../Models/UserModel.php';
-        $userModel = new UserModel($this->db);
-        $user = $userModel->findById($_SESSION['user_id']);
-
-        if (!$user || (int) $user['status'] !== 1) {
-            $_SESSION = [];
-            session_destroy();
-            header('Location: index.php?controller=auth&action=login');
-            exit;
-        }
-
-        if ((int) $user['role'] !== 0) {
-            http_response_code(403);
-            exit('Bạn không có quyền truy cập chức năng quản trị.');
-        }
-
-        $_SESSION['role'] = (int) $user['role'];
-        $_SESSION['fullname'] = $user['fullname'];
-
-        return $user;
+        return Permission::requireAdmin();
     }
 
     protected function csrfToken()
     {
-        if (empty($_SESSION['csrf_token'])) {
-            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-        }
-
-        return $_SESSION['csrf_token'];
+        return csrf_token();
     }
 
     protected function hasValidCsrfToken()
     {
-        return isset($_POST['csrf_token'], $_SESSION['csrf_token'])
-            && is_string($_POST['csrf_token'])
-            && is_string($_SESSION['csrf_token'])
-            && hash_equals($_SESSION['csrf_token'], $_POST['csrf_token']);
+        return csrf_verify();
     }
 
     protected function postedString($name, $default = '')
@@ -79,15 +48,14 @@ abstract class BaseController
 
     protected function pagination($totalItems, $page, $perPage)
     {
-        $totalPages = max(1, (int) ceil($totalItems / $perPage));
-        $page = min($page, $totalPages);
+        $info = paginate($totalItems, $perPage, $page);
 
         return [
-            'page' => $page,
-            'perPage' => $perPage,
-            'totalItems' => $totalItems,
-            'totalPages' => $totalPages,
-            'offset' => ($page - 1) * $perPage,
+            'page' => $info['page'],
+            'perPage' => $info['perPage'],
+            'totalItems' => $info['total'],
+            'totalPages' => $info['totalPages'],
+            'offset' => $info['offset'],
         ];
     }
 
@@ -102,8 +70,7 @@ abstract class BaseController
     protected function redirectWithMessage($url, $message)
     {
         $_SESSION['content_flash'] = $message;
-        header('Location: ' . $url);
-        exit;
+        redirect($url);
     }
 
     protected function sanitizeRichText($html)

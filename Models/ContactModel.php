@@ -84,20 +84,6 @@ class ContactModel
         return $statement->fetch();
     }
 
-    public function updateStatus($id, $status, $handledBy = null)
-    {
-        $statement = $this->db->prepare(
-            'UPDATE contacts
-             SET status = :status, is_read = 1, handled_by = :handled_by
-             WHERE id = :id'
-        );
-        return $statement->execute([
-            'status' => (int) $status,
-            'handled_by' => $handledBy,
-            'id' => (int) $id,
-        ]);
-    }
-
     public function reply($id, $replyMessage, $handledBy)
     {
         $statement = $this->db->prepare(

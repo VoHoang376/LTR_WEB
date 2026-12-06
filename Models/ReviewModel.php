@@ -103,6 +103,24 @@ class ReviewModel
         return (int) $stmt->fetchColumn();
     }
 
+    public function findById($id)
+    {
+        $stmt = $this->db->prepare(
+            'SELECT r.*, u.fullname AS author_name, u.email AS author_email,
+                    p.name AS product_name, p.slug AS product_slug,
+                    s.fullname AS staff_name
+             FROM reviews r
+             JOIN users u ON u.id = r.user_id
+             JOIN products p ON p.id = r.product_id
+             LEFT JOIN users s ON s.id = r.replied_by
+             WHERE r.id = :id LIMIT 1'
+        );
+        $stmt->execute(['id' => (int) $id]);
+        $row = $stmt->fetch();
+
+        return $row ?: null;
+    }
+
     public function countUnreplied()
     {
         return $this->countForStaff('unreplied');
@@ -112,7 +130,10 @@ class ReviewModel
     {
         $stmt = $this->db->prepare(
             'UPDATE reviews
-             SET staff_reply = :reply, replied_by = :replied_by, replied_at = NOW(), status = 1
+             SET staff_reply = :reply,
+                 replied_by = :replied_by,
+                 replied_at = NOW(),
+                 status = CASE WHEN status = 0 THEN 1 ELSE status END
              WHERE id = :id'
         );
 

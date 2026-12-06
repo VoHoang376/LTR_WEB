@@ -95,10 +95,24 @@ if ($controller === 'adminAbout') {
     }
 }
 
-// Alias cũ adminFaq -> chuyển về kênh Nhân viên CSKH (role = 2)
+// Quản trị Hỏi/Đáp FAQ (thuộc Quản trị viên – role = 0)
 if ($controller === 'adminFaq') {
-    Permission::requireStaff();
-    redirect('index.php?controller=staff&action=faqs');
+    Permission::requireAdmin();
+    $faqAdminRoutes = [
+        '' => 'adminIndex',
+        'index' => 'adminIndex',
+        'create' => 'create',
+        'store' => 'store',
+        'edit' => 'edit',
+        'update' => 'update',
+        'status' => 'updateStatus',
+        'delete' => 'delete',
+    ];
+    if (isset($faqAdminRoutes[$action])) {
+        require_once __DIR__ . '/Controllers/FaqController.php';
+        (new FaqController($db))->{$faqAdminRoutes[$action]}();
+        exit;
+    }
 }
 
 /* ------------------------------------- Phần #3: Sản phẩm · Giỏ · Đơn hàng */
@@ -172,29 +186,29 @@ if ($controller === 'staff') {
     Permission::requireStaff();
 
     $resolvedAction = $action === '' ? 'dashboard' : $action;
+
+    // Các thao tác ẩn/xóa dữ liệu, thêm FAQ và quản lý bình luận thuộc thẩm quyền Quản trị viên (role = 0).
+    if (in_array($resolvedAction, [
+        'comments', 'comment-status', 'comment-delete',
+        'contact-status', 'contact-delete',
+        'faq-create', 'faq-store', 'faq-delete',
+        'review-status', 'review-delete',
+    ], true)) {
+        Permission::deny('Nhân viên CSKH chỉ có quyền trả lời và sửa câu trả lời của mình. Quyền ẩn/xóa dữ liệu và quản lý bình luận thuộc Quản trị viên (role = 0).');
+    }
+
     $staffRoutes = [
         'dashboard' => 'dashboard',
-        // Liên hệ khách hàng
+        // Liên hệ khách hàng (chỉ trả lời & sửa phản hồi của mình)
         'contacts' => 'contacts',
         'contact-reply' => 'replyContact',
-        'contact-status' => 'updateContactStatus',
-        'contact-delete' => 'deleteContact',
-        // Hỏi/Đáp (FAQ)
+        // Hỏi/Đáp FAQ (chỉ trả lời & sửa câu trả lời của mình)
         'faqs' => 'faqs',
-        'faq-create' => 'faqCreate',
-        'faq-store' => 'faqStore',
         'faq-edit' => 'faqEdit',
         'faq-update' => 'faqUpdate',
-        'faq-delete' => 'faqDelete',
-        // Phản hồi / Đánh giá sản phẩm
+        // Phản hồi sản phẩm (chỉ trả lời & sửa phản hồi của mình)
         'reviews' => 'reviews',
         'review-reply' => 'replyReview',
-        'review-status' => 'updateReviewStatus',
-        'review-delete' => 'deleteReview',
-        // Kiểm duyệt bình luận bài viết
-        'comments' => 'comments',
-        'comment-status' => 'updateCommentStatus',
-        'comment-delete' => 'deleteComment',
     ];
 
     if (isset($staffRoutes[$resolvedAction])) {
@@ -210,11 +224,6 @@ if ($controller === 'admin') {
 
     $resolvedAction = $action === '' ? 'dashboard' : $action;
 
-    // Các nghiệp vụ CSKH (contacts, faqs, reviews, comments) tách biệt hoàn toàn sang kênh Staff (role = 2).
-    if (in_array($resolvedAction, ['contacts', 'contact_status', 'contact_delete', 'faqs', 'reviews', 'comments', 'comment-status', 'comment-delete'], true)) {
-        Permission::deny('Nghiệp vụ giải quyết liên hệ, trả lời hỏi/đáp, phản hồi sản phẩm và duyệt bình luận thuộc thẩm quyền riêng của Nhân viên Chăm sóc khách hàng (role = 2).');
-    }
-
     $adminRoutes = [
         // Tổng quan & Hệ thống
         'dashboard' => ['AdminController', 'dashboard'],
@@ -225,8 +234,15 @@ if ($controller === 'admin') {
         'users' => ['AdminController', 'users'],
         'user-update' => ['AdminController', 'updateUser'],
 
-        // Giới thiệu
+        // Giới thiệu & Hỏi/Đáp FAQ
         'about' => ['AboutController', 'adminIndex'],
+        'faqs' => ['FaqController', 'adminIndex'],
+        'faq-create' => ['FaqController', 'create'],
+        'faq-store' => ['FaqController', 'store'],
+        'faq-edit' => ['FaqController', 'edit'],
+        'faq-update' => ['FaqController', 'update'],
+        'faq-status' => ['FaqController', 'updateStatus'],
+        'faq-delete' => ['FaqController', 'delete'],
 
         // Bán hàng (#3): Sản phẩm, Danh mục, Đơn hàng
         'products' => ['AdminProductController', 'index'],
@@ -250,6 +266,17 @@ if ($controller === 'admin') {
         'post-edit' => ['PostController', 'edit'],
         'post-update' => ['PostController', 'update'],
         'post-delete' => ['PostController', 'delete'],
+
+        // Kiểm duyệt cộng đồng & Liên hệ
+        'comments' => ['CommentController', 'adminIndex'],
+        'comment-status' => ['CommentController', 'updateStatus'],
+        'comment-delete' => ['CommentController', 'delete'],
+        'reviews' => ['AdminReviewController', 'index'],
+        'review-status' => ['AdminReviewController', 'updateStatus'],
+        'review-delete' => ['AdminReviewController', 'delete'],
+        'contacts' => ['AdminContactController', 'index'],
+        'contact-delete' => ['AdminContactController', 'delete'],
+        'contact_delete' => ['AdminContactController', 'delete'],
     ];
 
     if (isset($adminRoutes[$resolvedAction])) {

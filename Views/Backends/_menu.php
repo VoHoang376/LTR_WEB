@@ -60,6 +60,35 @@ $menuGroups = [
                 'icon' => 'bi-newspaper',
                 'url' => 'index.php?controller=admin&amp;action=posts',
             ],
+            [
+                'key' => 'faqs',
+                'label' => 'Quản lý Hỏi / Đáp (FAQ)',
+                'icon' => 'bi-question-circle',
+                'url' => 'index.php?controller=adminFaq&amp;action=index',
+            ],
+        ],
+    ],
+    [
+        'title' => 'Kiểm duyệt & Tương tác',
+        'items' => [
+            [
+                'key' => 'reviews',
+                'label' => 'Quản lý phản hồi SP',
+                'icon' => 'bi-star-half',
+                'url' => 'index.php?controller=admin&amp;action=reviews',
+            ],
+            [
+                'key' => 'comments',
+                'label' => 'Quản lý bình luận',
+                'icon' => 'bi-chat-dots',
+                'url' => 'index.php?controller=admin&amp;action=comments',
+            ],
+            [
+                'key' => 'contacts',
+                'label' => 'Quản lý liên hệ',
+                'icon' => 'bi-envelope',
+                'url' => 'index.php?controller=admin&amp;action=contacts',
+            ],
         ],
     ],
     [

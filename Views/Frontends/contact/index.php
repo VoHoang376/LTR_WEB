@@ -62,7 +62,21 @@
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-body p-4">
                         <h2 class="h5 fw-semibold mb-4">Gửi Lời Nhắn</h2>
-                        <?php if (Permission::canShop()): ?>
+                        <?php if (Permission::isAdmin()): ?>
+                            <div class="alert alert-light border small mb-0">
+                                <p class="mb-2">Tài khoản <strong>Quản trị viên</strong> không gửi yêu cầu liên hệ khách hàng.</p>
+                                <a class="btn btn-outline-primary btn-sm" href="index.php?controller=admin&amp;action=contacts">
+                                    Quản lý liên hệ tại trang Quản trị &rarr;
+                                </a>
+                            </div>
+                        <?php elseif (Permission::isStaff()): ?>
+                            <div class="alert alert-success small mb-0">
+                                <p class="mb-2">Bạn đang đăng nhập bằng tài khoản <strong>Nhân viên CSKH</strong>.</p>
+                                <a class="btn btn-success btn-sm" href="index.php?controller=staff&amp;action=contacts">
+                                    Vào mục Giải quyết liên hệ khách hàng &rarr;
+                                </a>
+                            </div>
+                        <?php else: ?>
                             <form id="contactForm" method="post" action="index.php?controller=contact" novalidate>
                                 <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken) ?>">
                                 <div class="row g-3">
@@ -93,17 +107,6 @@
                                     </div>
                                 </div>
                             </form>
-                        <?php elseif (Permission::isStaff()): ?>
-                            <div class="alert alert-success small mb-0">
-                                <p class="mb-2">Bạn đang đăng nhập bằng tài khoản <strong>Nhân viên CSKH</strong>.</p>
-                                <a class="btn btn-success btn-sm" href="index.php?controller=staff&amp;action=contacts">
-                                    Vào mục Giải quyết liên hệ khách hàng &rarr;
-                                </a>
-                            </div>
-                        <?php else: ?>
-                            <div class="alert alert-light border small mb-0">
-                                Tài khoản <strong>Quản trị viên</strong> không gửi yêu cầu liên hệ khách hàng. Việc tiếp nhận và trả lời liên hệ thuộc về <strong>Nhân viên CSKH</strong>.
-                            </div>
                         <?php endif; ?>
                     </div>
                 </div>

@@ -114,7 +114,7 @@ class PostController
         $pageTitle = 'Quản lý bài viết';
         $activeAdminPage = 'posts';
 
-        require __DIR__ . '/../Views/posts/index.php';
+        require __DIR__ . '/../Views/Backends/posts/index.php';
     }
 
     public function create()
@@ -136,7 +136,7 @@ class PostController
         $pageTitle = 'Thêm bài viết mới';
         $activeAdminPage = 'posts';
 
-        require __DIR__ . '/../Views/posts/create.php';
+        require __DIR__ . '/../Views/Backends/posts/create.php';
     }
 
     public function store()
@@ -162,7 +162,7 @@ class PostController
             http_response_code(422);
             $pageTitle = 'Thêm bài viết mới';
             $activeAdminPage = 'posts';
-            require __DIR__ . '/../Views/posts/create.php';
+            require __DIR__ . '/../Views/Backends/posts/create.php';
             return;
         }
 
@@ -197,7 +197,7 @@ class PostController
         $pageTitle = 'Chỉnh sửa bài viết';
         $activeAdminPage = 'posts';
 
-        require __DIR__ . '/../Views/posts/edit.php';
+        require __DIR__ . '/../Views/Backends/posts/edit.php';
     }
 
     public function update()
@@ -233,7 +233,7 @@ class PostController
             http_response_code(422);
             $pageTitle = 'Chỉnh sửa bài viết';
             $activeAdminPage = 'posts';
-            require __DIR__ . '/../Views/posts/edit.php';
+            require __DIR__ . '/../Views/Backends/posts/edit.php';
             return;
         }
 

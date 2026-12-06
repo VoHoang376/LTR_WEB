@@ -20,11 +20,6 @@ class AdminController
         $this->settingModel = new SettingModel($db);
         $this->pricingModel = new PricingModel($db);
 
-        $this->requireAdmin();
-    }
-
-    private function requireAdmin()
-    {
         $this->currentUser = Permission::requireAdmin();
     }
 
@@ -37,11 +32,17 @@ class AdminController
         require_once __DIR__ . '/../Models/OrderModel.php';
         require_once __DIR__ . '/../Models/PostModel.php';
         require_once __DIR__ . '/../Models/ContentModel.php';
+        require_once __DIR__ . '/../Models/ReviewModel.php';
+        require_once __DIR__ . '/../Models/CommentModel.php';
+        require_once __DIR__ . '/../Models/ContactModel.php';
 
         $productModel = new ProductModel($this->db);
         $orderModel = new OrderModel($this->db);
         $postModel = new PostModel($this->db);
         $contentModel = new ContentModel($this->db);
+        $reviewModel = new ReviewModel($this->db);
+        $commentModel = new CommentModel($this->db);
+        $contactModel = new ContactModel($this->db);
 
         $productStats = $productModel->stats();
         $orderCounts = $orderModel->statusCounts();
@@ -51,6 +52,10 @@ class AdminController
         $totalPosts = $postModel->getTotalPosts();
         $totalAboutSections = $contentModel->countAboutSections();
         $totalPlans = count($this->pricingModel->getAll());
+        $totalFaqs = $contentModel->countFaqs();
+        $totalReviews = $reviewModel->countForStaff('all');
+        $totalComments = $commentModel->countAll();
+        $totalContacts = $contactModel->countAll();
         $allUsers = $this->userModel->getAll();
         $totalUsers = count($allUsers);
         $staffCount = count(array_filter($allUsers, static function ($u) {
@@ -77,7 +82,7 @@ class AdminController
 
     public function updateUser()
     {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$this->hasValidCsrfToken()) {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !csrf_verify()) {
             $_SESSION['admin_error'] = 'Yêu cầu không hợp lệ hoặc phiên đã hết hạn.';
             redirect('index.php?controller=admin&action=users');
         }
@@ -109,7 +114,7 @@ class AdminController
         $error = null;
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            if (!$this->hasValidCsrfToken()) {
+            if (!csrf_verify()) {
                 $error = 'Phiên gửi biểu mẫu không hợp lệ. Vui lòng thử lại.';
             } else {
                 $companyName = trim($_POST['company_name'] ?? '');
@@ -125,33 +130,19 @@ class AdminController
                 } elseif ($companyEmail !== '' && !filter_var($companyEmail, FILTER_VALIDATE_EMAIL)) {
                     $error = 'Địa chỉ email công ty không hợp lệ.';
                 } else {
-                    $allowedImages = [
-                        'image/jpeg' => 'jpg',
-                        'image/png' => 'png',
-                        'image/webp' => 'webp',
-                        'image/x-icon' => 'ico',
-                        'image/vnd.microsoft.icon' => 'ico',
-                    ];
-
                     $uploadData = [];
 
                     // Xử lý xóa hoặc tải lên Logo
                     if (!empty($_POST['remove_logo'])) {
-                        $currentLogo = $this->settingModel->get('company_logo');
-                        if ($currentLogo && file_exists(__DIR__ . '/../Public/uploads/company/' . $currentLogo)) {
-                            @unlink(__DIR__ . '/../Public/uploads/company/' . $currentLogo);
-                        }
+                        delete_upload_image($this->settingModel->get('company_logo'), 'company');
                         $uploadData['company_logo'] = '';
                     } elseif (!empty($_FILES['company_logo']['name'])) {
-                        list($logoFile, $uploadError) = $this->saveUploadedFile($_FILES['company_logo'], $allowedImages, 'logo');
-                        if ($uploadError) {
+                        $uploadError = null;
+                        $logoFile = upload_image($_FILES['company_logo'], 'company', $uploadError);
+                        if ($uploadError !== null) {
                             $error = $uploadError;
-                        } elseif ($logoFile) {
-                            // Xóa logo cũ nếu có
-                            $currentLogo = $this->settingModel->get('company_logo');
-                            if ($currentLogo && file_exists(__DIR__ . '/../Public/uploads/company/' . $currentLogo)) {
-                                @unlink(__DIR__ . '/../Public/uploads/company/' . $currentLogo);
-                            }
+                        } elseif ($logoFile !== null) {
+                            delete_upload_image($this->settingModel->get('company_logo'), 'company');
                             $uploadData['company_logo'] = $logoFile;
                         }
                     }
@@ -159,21 +150,15 @@ class AdminController
                     // Xử lý xóa hoặc tải lên Favicon
                     if ($error === null) {
                         if (!empty($_POST['remove_favicon'])) {
-                            $currentFavicon = $this->settingModel->get('company_favicon');
-                            if ($currentFavicon && file_exists(__DIR__ . '/../Public/uploads/company/' . $currentFavicon)) {
-                                @unlink(__DIR__ . '/../Public/uploads/company/' . $currentFavicon);
-                            }
+                            delete_upload_image($this->settingModel->get('company_favicon'), 'company');
                             $uploadData['company_favicon'] = '';
                         } elseif (!empty($_FILES['company_favicon']['name'])) {
-                            list($favFile, $uploadError) = $this->saveUploadedFile($_FILES['company_favicon'], $allowedImages, 'favicon');
-                            if ($uploadError) {
+                            $uploadError = null;
+                            $favFile = upload_image($_FILES['company_favicon'], 'company', $uploadError, true);
+                            if ($uploadError !== null) {
                                 $error = $uploadError;
-                            } elseif ($favFile) {
-                                // Xóa favicon cũ nếu có
-                                $currentFavicon = $this->settingModel->get('company_favicon');
-                                if ($currentFavicon && file_exists(__DIR__ . '/../Public/uploads/company/' . $currentFavicon)) {
-                                    @unlink(__DIR__ . '/../Public/uploads/company/' . $currentFavicon);
-                                }
+                            } elseif ($favFile !== null) {
+                                delete_upload_image($this->settingModel->get('company_favicon'), 'company');
                                 $uploadData['company_favicon'] = $favFile;
                             }
                         }
@@ -202,38 +187,6 @@ class AdminController
         require __DIR__ . '/../Views/Backends/settings/index.php';
     }
 
-    private function saveUploadedFile($file, $allowedMimes, $prefix)
-    {
-        if ($file === null || (isset($file['error']) && $file['error'] === UPLOAD_ERR_NO_FILE)) {
-            return [null, null];
-        }
-        if (!is_array($file) || !isset($file['error'], $file['tmp_name'], $file['size']) || $file['error'] !== UPLOAD_ERR_OK) {
-            return [null, 'Tải tệp lên thất bại. Vui lòng thử lại.'];
-        }
-        if ($file['size'] > 2 * 1024 * 1024) {
-            return [null, 'Dung lượng ảnh không được vượt quá 2 MB.'];
-        }
-
-        $imageInfo = is_uploaded_file($file['tmp_name']) ? @getimagesize($file['tmp_name']) : false;
-        $mime = $imageInfo !== false ? $imageInfo['mime'] : '';
-
-        if (!isset($allowedMimes[$mime])) {
-            return [null, 'Chỉ chấp nhận tệp ảnh JPG, PNG, WebP hoặc ICO (cho favicon).'];
-        }
-
-        $uploadDirectory = __DIR__ . '/../Public/uploads/company';
-        if (!is_dir($uploadDirectory) && !mkdir($uploadDirectory, 0755, true) && !is_dir($uploadDirectory)) {
-            return [null, 'Không thể tạo thư mục lưu trữ ảnh.'];
-        }
-
-        $filename = $prefix . '_' . bin2hex(random_bytes(10)) . '.' . $allowedMimes[$mime];
-        if (!move_uploaded_file($file['tmp_name'], $uploadDirectory . '/' . $filename)) {
-            return [null, 'Không thể lưu ảnh lên máy chủ.'];
-        }
-
-        return [$filename, null];
-    }
-
     public function pricing()
     {
         $pageTitle = 'Quản lý bảng giá';
@@ -254,10 +207,9 @@ class AdminController
 
     public function savePricing()
     {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$this->hasValidCsrfToken()) {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !csrf_verify()) {
             $_SESSION['admin_error'] = 'Yêu cầu không hợp lệ hoặc đã hết hạn.';
-            header('Location: index.php?controller=admin&action=pricing');
-            exit;
+            redirect('index.php?controller=admin&action=pricing');
         }
 
         $id = (int) ($_POST['id'] ?? 0);
@@ -284,16 +236,14 @@ class AdminController
             }
         }
 
-        header('Location: index.php?controller=admin&action=pricing');
-        exit;
+        redirect('index.php?controller=admin&action=pricing');
     }
 
     public function deletePricing()
     {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$this->hasValidCsrfToken()) {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !csrf_verify()) {
             $_SESSION['admin_error'] = 'Yêu cầu không hợp lệ hoặc đã hết hạn.';
-            header('Location: index.php?controller=admin&action=pricing');
-            exit;
+            redirect('index.php?controller=admin&action=pricing');
         }
 
         $id = (int) ($_POST['id'] ?? 0);
@@ -302,13 +252,6 @@ class AdminController
             $_SESSION['admin_success'] = 'Đã xóa gói dịch vụ thành công.';
         }
 
-        header('Location: index.php?controller=admin&action=pricing');
-        exit;
-    }
-
-    private function hasValidCsrfToken()
-    {
-        return isset($_POST['csrf_token'], $_SESSION['csrf_token'])
-            && hash_equals($_SESSION['csrf_token'], $_POST['csrf_token']);
+        redirect('index.php?controller=admin&action=pricing');
     }
 }

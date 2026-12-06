@@ -94,8 +94,8 @@ $currentUser = Permission::user();
                     <?php elseif ($currentUser !== null): ?>
                         <div class="alert alert-light border small mb-4">
                             Tài khoản <strong><?= $escape(Permission::roleLabel($currentUser['role'])) ?></strong> không gửi bình luận như khách hàng.
-                            <?php if (Permission::isStaff()): ?>
-                                <a class="ms-1 fw-semibold text-success" href="index.php?controller=staff&amp;action=comments">Kiểm duyệt bình luận tại Kênh CSKH &rarr;</a>
+                            <?php if (Permission::isAdmin()): ?>
+                                <a class="ms-1 fw-semibold" href="index.php?controller=admin&amp;action=comments">Quản lý &amp; gỡ bình luận tại trang Quản trị &rarr;</a>
                             <?php endif; ?>
                         </div>
                     <?php else: ?>

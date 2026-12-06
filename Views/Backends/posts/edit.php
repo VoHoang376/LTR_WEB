@@ -1,7 +1,7 @@
 <?php
 $pageTitle = 'Chỉnh sửa bài viết';
 $activeAdminPage = 'posts';
-require __DIR__ . '/../Layouts/Backend/header.php';
+require __DIR__ . '/../../Layouts/Backend/header.php';
 ?>
 
 <div class="max-w-4xl">
@@ -22,13 +22,8 @@ require __DIR__ . '/../Layouts/Backend/header.php';
                     Tiêu đề bài viết <span class="text-red-500">*</span>
                 </label>
                 <input type="text" id="post-title" name="title" value="<?= $escape($post['title']) ?>"
-<<<<<<< Updated upstream
-                        minlength="3" maxlength="255" required
-                        class="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none">
-=======
                     minlength="3" maxlength="255" required
                     class="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none">
->>>>>>> Stashed changes
             </div>
 
             <div class="grid gap-4 md:grid-cols-2">
@@ -37,13 +32,8 @@ require __DIR__ . '/../Layouts/Backend/header.php';
                         Đường dẫn (Slug)
                     </label>
                     <input type="text" id="post-slug" name="slug" value="<?= $escape($post['slug']) ?>"
-<<<<<<< Updated upstream
-                            maxlength="255" required
-                            class="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none">
-=======
                         maxlength="255" required
                         class="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none">
->>>>>>> Stashed changes
                 </div>
                 <div>
                     <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300" for="post-status">
@@ -62,11 +52,7 @@ require __DIR__ . '/../Layouts/Backend/header.php';
                     Tóm tắt ngắn
                 </label>
                 <textarea id="post-summary" name="summary" rows="2"
-<<<<<<< Updated upstream
-                            class="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none"><?= $escape($post['summary'] ?? '') ?></textarea>
-=======
                     class="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none"><?= $escape($post['summary'] ?? '') ?></textarea>
->>>>>>> Stashed changes
             </div>
 
             <div>
@@ -74,11 +60,7 @@ require __DIR__ . '/../Layouts/Backend/header.php';
                     Nội dung chi tiết <span class="text-red-500">*</span>
                 </label>
                 <textarea id="post-content" name="content" rows="8" minlength="10" required
-<<<<<<< Updated upstream
-                            class="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none"><?= $escape($post['content']) ?></textarea>
-=======
                     class="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none"><?= $escape($post['content']) ?></textarea>
->>>>>>> Stashed changes
             </div>
 
             <div>
@@ -86,11 +68,7 @@ require __DIR__ . '/../Layouts/Backend/header.php';
                     Thay ảnh đại diện mới (JPG, PNG, WebP – tối đa 2 MB; để trống nếu giữ ảnh cũ)
                 </label>
                 <input type="file" id="post-thumbnail" name="thumbnail" accept="image/jpeg,image/png,image/webp"
-<<<<<<< Updated upstream
-                        class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
-=======
                     class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
->>>>>>> Stashed changes
                 <?php if (!empty($post['thumbnail'])): ?>
                     <div class="mt-3 flex items-center justify-between gap-3 rounded-lg border border-gray-200 bg-gray-50 p-2.5">
                         <img src="<?= $escape(upload_url($post['thumbnail'], 'posts')) ?>"
@@ -109,26 +87,16 @@ require __DIR__ . '/../Layouts/Backend/header.php';
                         Từ khóa SEO (Meta Keywords)
                     </label>
                     <input type="text" id="post-keywords" name="meta_keywords" value="<?= $escape($post['meta_keywords'] ?? '') ?>"
-<<<<<<< Updated upstream
-                            maxlength="255"
-                            class="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none">
-=======
                         maxlength="255"
                         class="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none">
->>>>>>> Stashed changes
                 </div>
                 <div>
                     <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300" for="post-meta-desc">
                         Mô tả SEO (Meta Description)
                     </label>
                     <input type="text" id="post-meta-desc" name="meta_description" value="<?= $escape($post['meta_description'] ?? '') ?>"
-<<<<<<< Updated upstream
-                            maxlength="320"
-                            class="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none">
-=======
                         maxlength="320"
                         class="w-full rounded-lg border border-gray-300 bg-transparent px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none">
->>>>>>> Stashed changes
                 </div>
             </div>
 
@@ -145,4 +113,4 @@ require __DIR__ . '/../Layouts/Backend/header.php';
     </section>
 </div>
 
-<?php require __DIR__ . '/../Layouts/Backend/footer.php'; ?>
+<?php require __DIR__ . '/../../Layouts/Backend/footer.php'; ?>

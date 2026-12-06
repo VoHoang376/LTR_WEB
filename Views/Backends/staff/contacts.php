@@ -11,6 +11,10 @@ require __DIR__ . '/../../Layouts/Backend/staff_header.php';
         </div>
     <?php endif; ?>
 
+    <p class="text-xs text-gray-500">
+        Nhân viên CSKH trả lời yêu cầu liên hệ của khách hàng và có thể chỉnh sửa phản hồi do chính mình viết.
+    </p>
+
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
             <a href="index.php?controller=staff&amp;action=contacts"
@@ -36,6 +40,10 @@ require __DIR__ . '/../../Layouts/Backend/staff_header.php';
             </div>
         <?php else: ?>
             <?php foreach ($contacts as $contact): ?>
+                <?php
+                $hasReply = trim((string) ($contact['reply_message'] ?? '')) !== '';
+                $canReplyOrEdit = !$hasReply || (int) ($contact['handled_by'] ?? 0) === (int) $currentStaffId;
+                ?>
                 <article class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
                     <div class="flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 pb-3">
                         <div>
@@ -54,19 +62,13 @@ require __DIR__ . '/../../Layouts/Backend/staff_header.php';
                                 · Gửi lúc <?= $escape(format_datetime($contact['created_at'])) ?>
                             </p>
                         </div>
-                        <form method="post" action="index.php?controller=staff&amp;action=contact-delete"
-                              data-confirm="Bạn có chắc muốn xóa liên hệ này?">
-                            <?= csrf_field() ?>
-                            <input type="hidden" name="id" value="<?= (int) $contact['id'] ?>">
-                            <button type="submit" class="rounded border border-red-200 px-2.5 py-1 text-xs text-red-600 hover:bg-red-50">Xóa</button>
-                        </form>
                     </div>
 
                     <div class="mt-3 rounded-xl bg-gray-50 p-3.5 text-sm text-gray-700" style="white-space: pre-line;">
                         <?= $escape($contact['message']) ?>
                     </div>
 
-                    <?php if (!empty($contact['reply_message'])): ?>
+                    <?php if ($hasReply): ?>
                         <div class="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-sm text-emerald-900">
                             <p class="text-xs font-semibold text-emerald-700 mb-1">
                                 Phản hồi đã ghi nhận<?= !empty($contact['handler_name']) ? ' bởi ' . $escape($contact['handler_name']) : '' ?><?= !empty($contact['replied_at']) ? ' (' . $escape(format_datetime($contact['replied_at'])) . ')' : '' ?>:
@@ -75,21 +77,27 @@ require __DIR__ . '/../../Layouts/Backend/staff_header.php';
                         </div>
                     <?php endif; ?>
 
-                    <form method="post" action="index.php?controller=staff&amp;action=contact-reply" class="mt-4 space-y-2">
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="id" value="<?= (int) $contact['id'] ?>">
-                        <label class="block text-xs font-medium text-gray-600" for="reply-contact-<?= (int) $contact['id'] ?>">
-                            <?= !empty($contact['reply_message']) ? 'Cập nhật nội dung phản hồi:' : 'Nhập nội dung giải quyết / phản hồi cho khách hàng:' ?>
-                        </label>
-                        <textarea id="reply-contact-<?= (int) $contact['id'] ?>" name="reply_message" rows="2" required minlength="5" maxlength="3000"
-                                  placeholder="Ghi nội dung phản hồi đã/sẽ gửi khách hàng..."
-                                  class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"><?= $escape($contact['reply_message'] ?? '') ?></textarea>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button type="submit" class="rounded-lg bg-brand-500 px-4 py-1.5 text-xs font-medium text-white hover:bg-brand-600">
-                                Lưu phản hồi &amp; Đánh dấu Đã xử lý
-                            </button>
-                        </div>
-                    </form>
+                    <?php if ($canReplyOrEdit): ?>
+                        <form method="post" action="index.php?controller=staff&amp;action=contact-reply" class="mt-4 space-y-2">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="id" value="<?= (int) $contact['id'] ?>">
+                            <label class="block text-xs font-medium text-gray-600" for="reply-contact-<?= (int) $contact['id'] ?>">
+                                <?= $hasReply ? 'Chỉnh sửa phản hồi của bạn:' : 'Nhập nội dung giải quyết / phản hồi cho khách hàng:' ?>
+                            </label>
+                            <textarea id="reply-contact-<?= (int) $contact['id'] ?>" name="reply_message" rows="2" required minlength="5" maxlength="3000"
+                                      placeholder="Ghi nội dung phản hồi cho khách hàng..."
+                                      class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"><?= $escape($contact['reply_message'] ?? '') ?></textarea>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button type="submit" class="rounded-lg bg-brand-500 px-4 py-1.5 text-xs font-medium text-white hover:bg-brand-600">
+                                    <?= $hasReply ? 'Cập nhật phản hồi của tôi' : 'Lưu phản hồi & Đánh dấu Đã xử lý' ?>
+                                </button>
+                            </div>
+                        </form>
+                    <?php else: ?>
+                        <p class="mt-3 text-xs italic text-gray-400">
+                            Liên hệ này đã được phản hồi bởi <?= $escape($contact['handler_name'] ?: 'nhân viên khác') ?>. Bạn chỉ được chỉnh sửa phản hồi do chính mình viết.
+                        </p>
+                    <?php endif; ?>
                 </article>
             <?php endforeach; ?>
         <?php endif; ?>

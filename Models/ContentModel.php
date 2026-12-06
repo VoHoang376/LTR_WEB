@@ -243,6 +243,40 @@ class ContentModel
         ]);
     }
 
+    /**
+     * Nhân viên CSKH trả lời hoặc sửa câu trả lời của chính mình.
+     * Chỉ cập nhật nội dung trả lời; nếu đang Chờ trả lời (0) thì tự chuyển Hiển thị (1),
+     * không tự mở lại các câu hỏi đã bị Quản trị viên chủ động ẩn (2).
+     */
+    public function answerFaq($id, $answer, $staffId)
+    {
+        $statement = $this->db->prepare(
+            'UPDATE faqs
+             SET answer = :answer,
+                 answered_by = :answered_by,
+                 answered_at = NOW(),
+                 status = CASE WHEN status = 0 THEN 1 ELSE status END
+             WHERE id = :id'
+        );
+
+        return $statement->execute([
+            'answer' => $answer,
+            'answered_by' => (int) $staffId,
+            'id' => (int) $id,
+        ]);
+    }
+
+    /** Quản trị viên ẩn / hiển thị câu hỏi đáp chủ động. */
+    public function updateFaqStatus($id, $status)
+    {
+        $statement = $this->db->prepare('UPDATE faqs SET status = :status WHERE id = :id');
+
+        return $statement->execute([
+            'status' => (int) $status,
+            'id' => (int) $id,
+        ]);
+    }
+
     public function deleteFaq($id)
     {
         $statement = $this->db->prepare('DELETE FROM faqs WHERE id = :id');

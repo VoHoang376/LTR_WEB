@@ -2,7 +2,7 @@
 /** Quản trị – Danh sách bài viết / tin tức (Thành viên #4). */
 $pageTitle = 'Quản lý bài viết';
 $activeAdminPage = 'posts';
-require __DIR__ . '/../Layouts/Backend/header.php';
+require __DIR__ . '/../../Layouts/Backend/header.php';
 ?>
 
 <div class="space-y-6">
@@ -117,4 +117,4 @@ require __DIR__ . '/../Layouts/Backend/header.php';
     </section>
 </div>
 
-<?php require __DIR__ . '/../Layouts/Backend/footer.php'; ?>
+<?php require __DIR__ . '/../../Layouts/Backend/footer.php'; ?>

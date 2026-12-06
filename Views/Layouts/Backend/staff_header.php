@@ -21,7 +21,6 @@ $staffMenuGroups = [
             ['key' => 'contacts', 'label' => 'Giải quyết liên hệ', 'icon' => 'bi-envelope-check', 'url' => 'index.php?controller=staff&amp;action=contacts'],
             ['key' => 'faqs', 'label' => 'Trả lời Hỏi / Đáp (FAQ)', 'icon' => 'bi-question-circle', 'url' => 'index.php?controller=staff&amp;action=faqs'],
             ['key' => 'reviews', 'label' => 'Phản hồi sản phẩm', 'icon' => 'bi-star-half', 'url' => 'index.php?controller=staff&amp;action=reviews'],
-            ['key' => 'comments', 'label' => 'Quản lý bình luận', 'icon' => 'bi-chat-dots', 'url' => 'index.php?controller=staff&amp;action=comments'],
         ],
     ],
     [

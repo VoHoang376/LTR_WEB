@@ -60,7 +60,7 @@ class AboutController extends BaseController
 
     public function store()
     {
-        $admin = $this->requireAdmin();
+        $this->requireAdmin();
         $this->requirePost();
         $section = $this->readSectionInput();
         $error = $this->validateCsrfAndSection($section);
@@ -240,8 +240,10 @@ class AboutController extends BaseController
         if (!$this->hasValidCsrfToken()) {
             return 'Phiên biểu mẫu không hợp lệ. Vui lòng tải lại trang.';
         }
-        if (mb_strlen($section['section_title'], 'UTF-8') < 2
-            || mb_strlen($section['section_title'], 'UTF-8') > 255) {
+        if (
+            mb_strlen($section['section_title'], 'UTF-8') < 2
+            || mb_strlen($section['section_title'], 'UTF-8') > 255
+        ) {
             return 'Tiêu đề phải có từ 2 đến 255 ký tự.';
         }
         if (strlen($section['content']) > 200000) {
@@ -293,57 +295,27 @@ class AboutController extends BaseController
 
     private function storeAboutImage($file, &$imagePath)
     {
-        if ($file === null || (isset($file['error']) && $file['error'] === UPLOAD_ERR_NO_FILE)) {
-            return null;
+        $uploadError = null;
+        $filename = upload_image($file, 'about', $uploadError);
+        if ($uploadError !== null) {
+            return $uploadError;
         }
-        if (!is_array($file) || !isset($file['error'], $file['tmp_name'], $file['size'])
-            || $file['error'] !== UPLOAD_ERR_OK) {
-            return 'Không thể tải ảnh lên. Vui lòng thử lại.';
-        }
-        if ($file['size'] > 2 * 1024 * 1024) {
-            return 'Ảnh không được vượt quá 2 MB.';
+        if ($filename !== null) {
+            $imagePath = 'about/' . $filename;
         }
 
-        $imageInfo = is_uploaded_file($file['tmp_name']) ? getimagesize($file['tmp_name']) : false;
-        if ($imageInfo === false) {
-            return 'Tệp tải lên không phải ảnh hợp lệ.';
-        }
-
-        $extensions = [
-            'image/jpeg' => 'jpg',
-            'image/png' => 'png',
-            'image/webp' => 'webp',
-        ];
-        if (!isset($extensions[$imageInfo['mime']])) {
-            return 'Chỉ chấp nhận ảnh JPG, PNG hoặc WebP.';
-        }
-
-        $uploadDirectory = __DIR__ . '/../Public/uploads/about';
-        if (!is_dir($uploadDirectory)
-            && !mkdir($uploadDirectory, 0755, true)
-            && !is_dir($uploadDirectory)) {
-            return 'Không thể tạo thư mục lưu ảnh.';
-        }
-
-        $filename = bin2hex(random_bytes(16)) . '.' . $extensions[$imageInfo['mime']];
-        if (!move_uploaded_file($file['tmp_name'], $uploadDirectory . '/' . $filename)) {
-            return 'Không thể lưu ảnh lên máy chủ.';
-        }
-
-        $imagePath = 'about/' . $filename;
         return null;
     }
 
     private function deleteStoredImage($imagePath)
     {
-        if (!is_string($imagePath)
-            || !preg_match('/^about\/[a-f0-9]{32}\.(jpg|png|webp)$/', $imagePath)) {
+        if (
+            !is_string($imagePath)
+            || !preg_match('/^about\/[a-f0-9]{32}\.(jpg|png|webp)$/', $imagePath)
+        ) {
             return;
         }
 
-        $file = __DIR__ . '/../Public/uploads/' . $imagePath;
-        if (is_file($file) && !unlink($file)) {
-            throw new RuntimeException('Không thể xóa ảnh cũ khỏi máy chủ.');
-        }
+        delete_upload_image(basename($imagePath), 'about');
     }
 }

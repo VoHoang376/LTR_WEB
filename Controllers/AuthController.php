@@ -25,7 +25,7 @@ class AuthController
             $password = $_POST['password'] ?? '';
             $passwordConfirmation = $_POST['password_confirmation'] ?? '';
 
-            if (!$this->hasValidCsrfToken()) {
+            if (!csrf_verify()) {
                 $error = 'Phiên gửi biểu mẫu không hợp lệ. Vui lòng thử lại.';
             } elseif (strlen($old['email']) > 191 || !filter_var($old['email'], FILTER_VALIDATE_EMAIL)) {
                 $error = 'Vui lòng nhập địa chỉ email hợp lệ.';
@@ -51,12 +51,11 @@ class AuthController
                 $_SESSION['role'] = 1;
                 $_SESSION['fullname'] = $old['fullname'];
                 $redirectTo = $this->takeRedirectTarget();
-                header('Location: ' . ($redirectTo !== null ? $redirectTo : 'index.php?controller=auth&action=profile'));
-                exit;
+                redirect($redirectTo !== null ? $redirectTo : 'index.php?controller=auth&action=profile');
             }
         }
 
-        $csrfToken = $this->csrfToken();
+        $csrfToken = csrf_token();
         require __DIR__ . '/../Views/Frontends/auth/register.php';
     }
 
@@ -70,7 +69,7 @@ class AuthController
             $email = trim($_POST['email'] ?? '');
             $password = $_POST['password'] ?? '';
 
-            if (!$this->hasValidCsrfToken()) {
+            if (!csrf_verify()) {
                 $error = 'Phiên gửi biểu mẫu không hợp lệ. Vui lòng thử lại.';
             } else {
                 $user = $this->userModel->findByEmail($email);
@@ -94,26 +93,25 @@ class AuthController
                     $redirectTo = $this->takeRedirectTarget();
 
                     if ((int) $user['role'] === Permission::ROLE_ADMIN) {
-                        header('Location: index.php?controller=admin&action=dashboard');
+                        redirect('index.php?controller=admin&action=dashboard');
                     } elseif ((int) $user['role'] === Permission::ROLE_STAFF) {
-                        header('Location: index.php?controller=staff&action=dashboard');
+                        redirect('index.php?controller=staff&action=dashboard');
                     } elseif ($redirectTo !== null) {
-                        header('Location: ' . $redirectTo);
+                        redirect($redirectTo);
                     } else {
-                        header('Location: index.php');
+                        redirect('index.php');
                     }
-                    exit;
                 }
             }
         }
 
-        $csrfToken = $this->csrfToken();
+        $csrfToken = csrf_token();
         require __DIR__ . '/../Views/Frontends/auth/login.php';
     }
 
     public function logout()
     {
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$this->hasValidCsrfToken()) {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !csrf_verify()) {
             http_response_code(400);
             exit('Yêu cầu đăng xuất không hợp lệ.');
         }
@@ -133,26 +131,18 @@ class AuthController
         }
         session_destroy();
 
-        header('Location: index.php?controller=auth&action=login');
-        exit;
+        redirect('index.php?controller=auth&action=login');
     }
 
     public function profile()
     {
-        $this->requireLogin();
-        $user = $this->userModel->findById($_SESSION['user_id']);
-        if (!$user) {
-            $_SESSION = [];
-            session_destroy();
-            header('Location: index.php?controller=auth&action=login');
-            exit;
-        }
+        $user = Permission::requireLogin();
 
         $error = null;
         $success = null;
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            if (!$this->hasValidCsrfToken()) {
+            if (!csrf_verify()) {
                 $error = 'Phiên gửi biểu mẫu không hợp lệ. Vui lòng thử lại.';
             } else {
                 $fullname = trim($_POST['fullname'] ?? '');
@@ -185,9 +175,14 @@ class AuthController
                     $uploadedNewAvatar = false;
 
                     if ($error === null) {
-                        $before = $newAvatar;
-                        $error = $this->storeAvatar($_FILES['avatar'] ?? null, $newAvatar);
-                        $uploadedNewAvatar = ($error === null && $newAvatar !== $before);
+                        $uploadError = null;
+                        $uploadedFilename = upload_image($_FILES['avatar'] ?? null, 'avatars', $uploadError);
+                        if ($uploadError !== null) {
+                            $error = $uploadError;
+                        } elseif ($uploadedFilename !== null) {
+                            $newAvatar = $uploadedFilename;
+                            $uploadedNewAvatar = true;
+                        }
                     }
                     if ($error === null && !$uploadedNewAvatar && $removeAvatar) {
                         $newAvatar = 'default_avatar.png';
@@ -204,12 +199,8 @@ class AuthController
                         // Dọn file avatar cũ trên server nếu người dùng đã gỡ hoặc đổi ảnh mới.
                         if (($uploadedNewAvatar || $removeAvatar)
                             && $oldAvatar !== 'default_avatar.png'
-                            && $oldAvatar !== $newAvatar
-                            && basename($oldAvatar) === $oldAvatar) {
-                            $oldPath = __DIR__ . '/../Public/uploads/avatars/' . $oldAvatar;
-                            if (is_file($oldPath)) {
-                                @unlink($oldPath);
-                            }
+                            && $oldAvatar !== $newAvatar) {
+                            delete_upload_image($oldAvatar, 'avatars');
                         }
 
                         if ($newPassword !== '') {
@@ -222,14 +213,14 @@ class AuthController
                             $success = 'Đã cập nhật hồ sơ.';
                         }
 
-                        $user = $this->userModel->findById($_SESSION['user_id']);
-                        $_SESSION['fullname'] = $user['fullname'];
+                        Permission::refresh();
+                        $user = Permission::user();
                     }
                 }
             }
         }
 
-        $csrfToken = $this->csrfToken();
+        $csrfToken = csrf_token();
         require __DIR__ . '/../Views/Frontends/auth/profile.php';
     }
 
@@ -274,70 +265,5 @@ class AuthController
         return is_string($target)
             && $target !== ''
             && preg_match('/^index\.php(\?[A-Za-z0-9_\-\.%&=]*)?(#[A-Za-z0-9_\-]+)?$/', $target) === 1;
-    }
-
-    private function requireLogin()
-    {
-        if (empty($_SESSION['user_id'])) {
-            header('Location: index.php?controller=auth&action=login');
-            exit;
-        }
-    }
-
-    private function csrfToken()
-    {
-        if (empty($_SESSION['csrf_token'])) {
-            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-        }
-
-        return $_SESSION['csrf_token'];
-    }
-
-    private function hasValidCsrfToken()
-    {
-        return isset($_POST['csrf_token'], $_SESSION['csrf_token'])
-            && hash_equals($_SESSION['csrf_token'], $_POST['csrf_token']);
-    }
-
-    private function storeAvatar($file, &$avatar)
-    {
-        if ($file === null || (isset($file['error']) && $file['error'] === UPLOAD_ERR_NO_FILE)) {
-            return null;
-        }
-        if (!is_array($file) || !isset($file['error'], $file['tmp_name'], $file['size'])
-            || $file['error'] !== UPLOAD_ERR_OK) {
-            return 'Không thể tải ảnh lên. Vui lòng thử lại.';
-        }
-        if ($file['size'] > 2 * 1024 * 1024) {
-            return 'Ảnh đại diện không được vượt quá 2 MB.';
-        }
-
-        $imageInfo = is_uploaded_file($file['tmp_name']) ? getimagesize($file['tmp_name']) : false;
-        if ($imageInfo === false) {
-            return 'Tệp tải lên không phải là ảnh hợp lệ.';
-        }
-
-        $extensions = [
-            'image/jpeg' => 'jpg',
-            'image/png' => 'png',
-            'image/webp' => 'webp',
-        ];
-        $mimeType = $imageInfo['mime'];
-        if (!isset($extensions[$mimeType])) {
-            return 'Chỉ chấp nhận ảnh JPG, PNG hoặc WebP.';
-        }
-
-        $uploadDirectory = __DIR__ . '/../Public/uploads/avatars';
-        if (!is_dir($uploadDirectory) && !mkdir($uploadDirectory, 0755, true) && !is_dir($uploadDirectory)) {
-            return 'Không thể tạo thư mục lưu ảnh.';
-        }
-
-        $filename = bin2hex(random_bytes(16)) . '.' . $extensions[$mimeType];
-        if (!move_uploaded_file($file['tmp_name'], $uploadDirectory . '/' . $filename)) {
-            return 'Không thể lưu ảnh đại diện.';
-        }
-
-        $avatar = $filename;
-        return null;
     }
 }
