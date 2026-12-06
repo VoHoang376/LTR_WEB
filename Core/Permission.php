@@ -190,10 +190,10 @@ if (!class_exists('Permission')) {
             return self::user();
         }
 
-        /** Bắt buộc Thành viên (chặn Quản trị viên & Nhân viên CSKH mua hàng). */
-        public static function requireCustomer($message = 'Tài khoản Quản trị viên và Nhân viên CSKH chỉ phục vụ quản lý/hỗ trợ, không được thực hiện chức năng mua hàng.')
+        /** Cho phép Khách vãng lai hoặc Thành viên (chặn Quản trị viên & Nhân viên CSKH). */
+        public static function requireCustomer($message = 'Tài khoản Quản trị viên và Nhân viên CSKH chỉ phục vụ quản lý/hỗ trợ, không sử dụng chức năng dành cho khách hàng.')
         {
-            if (!self::canShop()) {
+            if (self::isAdmin() || self::isStaff()) {
                 if (function_exists('is_ajax_request') && is_ajax_request()) {
                     json_response(['ok' => false, 'message' => $message], 403);
                 }
