@@ -145,26 +145,47 @@
                                     <a href="<?= $escape($productUrl) ?>"><?= $escape($product['name']) ?></a>
                                 </h3>
                                 <p class="product-desc"><?= $escape(excerpt($product['description'] ?? '', 80)) ?></p>
-                                <div class="mt-auto d-flex justify-content-between align-items-center gap-2 card-actions">
-                                    <span class="price"><?= $escape(format_price($product['price'])) ?></span>
+                                <div class="mt-auto pt-1">
+                                    <div class="price mb-2"><?= $escape(format_price($product['price'])) ?></div>
                                     <?php if (Permission::isMember()): ?>
-                                        <form class="js-cart-form" method="post" action="index.php?controller=cart&amp;action=add">
-                                            <?= csrf_field() ?>
-                                            <input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
-                                            <input type="hidden" name="quantity" value="1">
-                                            <button type="submit" class="btn btn-brand btn-sm" <?= $stock <= 0 ? 'disabled' : '' ?>>
+                                        <div class="card-action-btns">
+                                            <form class="js-cart-form" method="post" action="index.php?controller=cart&amp;action=add">
+                                                <?= csrf_field() ?>
+                                                <input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
+                                                <input type="hidden" name="quantity" value="1">
+                                                <button type="submit" class="btn btn-soft btn-sm" <?= $stock <= 0 ? 'disabled' : '' ?>>
+                                                    <i class="bi bi-cart-plus me-1" aria-hidden="true"></i>Thêm
+                                                </button>
+                                            </form>
+                                            <button type="button" class="btn btn-buy-now btn-sm"
+                                                    <?= $stock <= 0 ? 'disabled' : '' ?>
+                                                    data-buy-now
+                                                    data-product-id="<?= (int) $product['id'] ?>"
+                                                    data-product-name="<?= $escape($product['name']) ?>"
+                                                    data-product-price="<?= (float) $product['price'] ?>"
+                                                    data-product-price-text="<?= $escape(format_price($product['price'])) ?>"
+                                                    data-product-stock="<?= $stock ?>"
+                                                    data-product-image="<?= $escape(upload_url($product['thumbnail'])) ?>">
+                                                <i class="bi bi-lightning-charge-fill me-1" aria-hidden="true"></i>Mua ngay
+                                            </button>
+                                        </div>
+                                    <?php elseif (!Permission::isLoggedIn()): ?>
+                                        <div class="card-action-btns">
+                                            <button type="button" class="btn btn-soft btn-sm"
+                                                    <?= $stock <= 0 ? 'disabled' : '' ?>
+                                                    data-require-login="Bạn chưa đăng nhập nên không thể đặt hàng. Vui lòng đăng nhập bằng tài khoản Thành viên (Khách hàng) để thêm vào giỏ hàng."
+                                                    data-login-redirect="<?= $escape($productUrl) ?>">
                                                 <i class="bi bi-cart-plus me-1" aria-hidden="true"></i>Thêm
                                             </button>
-                                        </form>
-                                    <?php elseif (!Permission::isLoggedIn()): ?>
-                                        <button type="button" class="btn btn-brand btn-sm"
-                                                <?= $stock <= 0 ? 'disabled' : '' ?>
-                                                data-require-login="Bạn chưa đăng nhập nên không thể đặt hàng. Vui lòng đăng nhập bằng tài khoản Thành viên (Khách hàng) để mua sản phẩm."
-                                                data-login-redirect="<?= $escape($productUrl) ?>">
-                                            <i class="bi bi-cart-plus me-1" aria-hidden="true"></i>Thêm
-                                        </button>
+                                            <button type="button" class="btn btn-buy-now btn-sm"
+                                                    <?= $stock <= 0 ? 'disabled' : '' ?>
+                                                    data-require-login="Bạn chưa đăng nhập nên không thể mua ngay. Vui lòng đăng nhập bằng tài khoản Thành viên (Khách hàng) để mua sản phẩm."
+                                                    data-login-redirect="<?= $escape($productUrl) ?>">
+                                                <i class="bi bi-lightning-charge-fill me-1" aria-hidden="true"></i>Mua ngay
+                                            </button>
+                                        </div>
                                     <?php else: ?>
-                                        <a href="<?= $escape($productUrl) ?>" class="btn btn-soft btn-sm">Chi tiết</a>
+                                        <a href="<?= $escape($productUrl) ?>" class="btn btn-soft btn-sm w-100">Chi tiết</a>
                                     <?php endif; ?>
                                 </div>
                             </div>

@@ -141,28 +141,49 @@ require __DIR__ . '/../partials/header.php';
                                         <a href="<?= e($productUrl) ?>"><?= e($product['name']) ?></a>
                                     </h2>
                                     <p class="product-desc"><?= e(excerpt($product['description'], 80)) ?></p>
-                                    <div class="mt-auto d-flex justify-content-between align-items-center gap-2 card-actions">
-                                        <span class="price"><?= e(format_price($product['price'])) ?></span>
+                                    <div class="mt-auto pt-1">
+                                        <div class="price mb-2"><?= e(format_price($product['price'])) ?></div>
                                         <?php if (Permission::isMember()): ?>
-                                            <form class="js-cart-form" method="post"
-                                                  action="index.php?controller=cart&amp;action=add">
-                                                <?= csrf_field() ?>
-                                                <input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
-                                                <input type="hidden" name="quantity" value="1">
-                                                <button type="submit" class="btn btn-brand btn-sm"
-                                                        <?= $stock <= 0 ? 'disabled' : '' ?>>
+                                            <div class="card-action-btns">
+                                                <form class="js-cart-form" method="post"
+                                                      action="index.php?controller=cart&amp;action=add">
+                                                    <?= csrf_field() ?>
+                                                    <input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
+                                                    <input type="hidden" name="quantity" value="1">
+                                                    <button type="submit" class="btn btn-soft btn-sm"
+                                                            <?= $stock <= 0 ? 'disabled' : '' ?>>
+                                                        <i class="bi bi-cart-plus me-1" aria-hidden="true"></i>Thêm
+                                                    </button>
+                                                </form>
+                                                <button type="button" class="btn btn-buy-now btn-sm"
+                                                        <?= $stock <= 0 ? 'disabled' : '' ?>
+                                                        data-buy-now
+                                                        data-product-id="<?= (int) $product['id'] ?>"
+                                                        data-product-name="<?= e($product['name']) ?>"
+                                                        data-product-price="<?= (float) $product['price'] ?>"
+                                                        data-product-price-text="<?= e(format_price($product['price'])) ?>"
+                                                        data-product-stock="<?= $stock ?>"
+                                                        data-product-image="<?= e(upload_url($product['thumbnail'])) ?>">
+                                                    <i class="bi bi-lightning-charge-fill me-1" aria-hidden="true"></i>Mua ngay
+                                                </button>
+                                            </div>
+                                        <?php elseif (!Permission::isLoggedIn()): ?>
+                                            <div class="card-action-btns">
+                                                <button type="button" class="btn btn-soft btn-sm"
+                                                        <?= $stock <= 0 ? 'disabled' : '' ?>
+                                                        data-require-login="Bạn chưa đăng nhập nên không thể đặt hàng. Vui lòng đăng nhập bằng tài khoản Thành viên (Khách hàng) để thêm vào giỏ hàng."
+                                                        data-login-redirect="<?= e($productUrl) ?>">
                                                     <i class="bi bi-cart-plus me-1" aria-hidden="true"></i>Thêm
                                                 </button>
-                                            </form>
-                                        <?php elseif (!Permission::isLoggedIn()): ?>
-                                            <button type="button" class="btn btn-brand btn-sm"
-                                                    <?= $stock <= 0 ? 'disabled' : '' ?>
-                                                    data-require-login="Bạn chưa đăng nhập nên không thể đặt hàng. Vui lòng đăng nhập bằng tài khoản Thành viên (Khách hàng) để mua sản phẩm."
-                                                    data-login-redirect="<?= e($productUrl) ?>">
-                                                <i class="bi bi-cart-plus me-1" aria-hidden="true"></i>Thêm
-                                            </button>
+                                                <button type="button" class="btn btn-buy-now btn-sm"
+                                                        <?= $stock <= 0 ? 'disabled' : '' ?>
+                                                        data-require-login="Bạn chưa đăng nhập nên không thể mua ngay. Vui lòng đăng nhập bằng tài khoản Thành viên (Khách hàng) để mua sản phẩm."
+                                                        data-login-redirect="<?= e($productUrl) ?>">
+                                                    <i class="bi bi-lightning-charge-fill me-1" aria-hidden="true"></i>Mua ngay
+                                                </button>
+                                            </div>
                                         <?php else: ?>
-                                            <a class="btn btn-soft btn-sm" href="<?= e($productUrl) ?>">Chi tiết</a>
+                                            <a class="btn btn-soft btn-sm w-100" href="<?= e($productUrl) ?>">Chi tiết</a>
                                         <?php endif; ?>
                                     </div>
                                 </div>

@@ -10,12 +10,28 @@
     var csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
 
     /* ------------------------------------------------------------- toast */
+    function clearExistingToasts(container) {
+        container.querySelectorAll('.toast').forEach(function (existing) {
+            if (window.bootstrap && window.bootstrap.Toast) {
+                var oldInstance = window.bootstrap.Toast.getInstance(existing);
+                if (oldInstance) {
+                    oldInstance.dispose();
+                }
+            }
+            existing.remove();
+        });
+        container.innerHTML = '';
+    }
+
     function toast(message, type) {
         var container = document.getElementById('toast-container');
         if (!container) {
             window.alert(message);
             return;
         }
+
+        // Xóa ngay thông báo cũ để không chồng thành chuỗi che màn hình.
+        clearExistingToasts(container);
 
         var variant = type === 'danger' ? 'text-bg-danger'
             : (type === 'warning' ? 'text-bg-warning' : 'text-bg-success');
@@ -148,10 +164,24 @@
         form.classList.toggle('is-busy', busy);
     }
 
+    var buyNowDirectSubmit = false;
+    document.addEventListener('click', function (event) {
+        var buyNowSubmitBtn = event.target.closest('[data-buy-now-submit]');
+        if (buyNowSubmitBtn) {
+            buyNowDirectSubmit = true;
+        }
+    });
+
     /* --------------------------------------------------- submit bằng fetch */
     document.addEventListener('submit', async function (event) {
         var form = event.target.closest('.js-cart-form');
         if (!form) {
+            return;
+        }
+
+        // Nút "Mua ngay" dùng chung ô số lượng trên trang Chi tiết SP: gửi POST trực tiếp sang Checkout.
+        if (buyNowDirectSubmit || (event.submitter && event.submitter.hasAttribute('data-buy-now-submit'))) {
+            buyNowDirectSubmit = false;
             return;
         }
 
@@ -222,6 +252,33 @@
         }
     });
 
+    function setBuyNowLimitNotice(msg) {
+        var box = document.getElementById('buyNowLimitNotice');
+        if (!box) {
+            return;
+        }
+        var span = box.querySelector('span');
+        if (msg) {
+            if (span) {
+                span.textContent = msg;
+            }
+            box.classList.remove('d-none');
+        } else {
+            if (span) {
+                span.textContent = '';
+            }
+            box.classList.add('d-none');
+        }
+    }
+
+    function maxStockWarningMessage(input, max) {
+        var stock = parseInt(input.getAttribute('data-max'), 10);
+        if (!isNaN(stock) && max >= stock) {
+            return 'Đã đạt số lượng tối đa còn trong kho (' + stock + ' sản phẩm).';
+        }
+        return 'Mỗi lần đặt tối đa ' + max + ' sản phẩm.';
+    }
+
     /* ------------------------------------------------ nút tăng/giảm số lượng */
     document.addEventListener('click', function (event) {
         var button = event.target.closest('[data-qty-step]');
@@ -231,7 +288,7 @@
 
         var wrapper = button.closest('.qty-group');
         var input = wrapper ? wrapper.querySelector('input[name="quantity"]') : null;
-        if (!input) {
+        if (!input || input.disabled) {
             return;
         }
 
@@ -239,9 +296,37 @@
         var step = parseInt(button.getAttribute('data-qty-step'), 10) || 1;
         var min = parseInt(input.getAttribute('min'), 10) || 1;
         var max = parseInt(input.getAttribute('max'), 10) || 99;
-        var next = (parseInt(input.value, 10) || min) + step;
+        var current = parseInt(input.value, 10);
+        if (isNaN(current)) {
+            current = min;
+        }
+        var next = current + step;
 
-        input.value = String(Math.min(max, Math.max(min, next)));
+        if (step > 0 && next > max) {
+            var warnMsg = maxStockWarningMessage(input, max);
+            toast(warnMsg, 'warning');
+            if (input.id === 'buyNowQtyInput') {
+                setBuyNowLimitNotice(warnMsg);
+            }
+            if (current !== max) {
+                input.value = String(max);
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            return;
+        }
+
+        if (step < 0 && next < min) {
+            if (current !== min) {
+                input.value = String(min);
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            return;
+        }
+
+        if (input.id === 'buyNowQtyInput') {
+            setBuyNowLimitNotice('');
+        }
+        input.value = String(next);
         input.dispatchEvent(new Event('change', { bubbles: true }));
     });
 
@@ -256,6 +341,128 @@
         var form = document.getElementById('add-to-cart-form');
         if (form) {
             form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+        }
+    });
+
+    /* -------------------------- Modal chọn số lượng & Mua ngay trên thẻ SP */
+    var buyNowUnitPrice = 0;
+
+    function formatVnd(amount) {
+        var n = Math.round(Number(amount) || 0);
+        return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' đ';
+    }
+
+    function updateBuyNowSubtotal() {
+        var qtyInput = document.getElementById('buyNowQtyInput');
+        var subtotalEl = document.getElementById('buyNowSubtotal');
+        if (!qtyInput || !subtotalEl) {
+            return;
+        }
+        var min = parseInt(qtyInput.getAttribute('min'), 10) || 1;
+        var max = parseInt(qtyInput.getAttribute('max'), 10) || 99;
+        var qty = parseInt(qtyInput.value, 10);
+        if (isNaN(qty) || qty < min) {
+            qty = min;
+        } else if (qty > max) {
+            qty = max;
+        }
+        subtotalEl.textContent = formatVnd(buyNowUnitPrice * qty);
+    }
+
+    document.addEventListener('click', function (event) {
+        var btn = event.target.closest('[data-buy-now]');
+        if (!btn) {
+            return;
+        }
+
+        event.preventDefault();
+        var modalEl = document.getElementById('buyNowModal');
+        if (!modalEl) {
+            return;
+        }
+
+        var productId = btn.getAttribute('data-product-id') || '';
+        var name = btn.getAttribute('data-product-name') || '';
+        var price = parseFloat(btn.getAttribute('data-product-price') || '0') || 0;
+        var priceText = btn.getAttribute('data-product-price-text') || formatVnd(price);
+        var stock = parseInt(btn.getAttribute('data-product-stock') || '0', 10) || 0;
+        var image = btn.getAttribute('data-product-image') || 'Public/img/no-image.svg';
+
+        buyNowUnitPrice = price;
+
+        var idInput = document.getElementById('buyNowProductId');
+        var nameEl = document.getElementById('buyNowProductName');
+        var priceEl = document.getElementById('buyNowUnitPrice');
+        var stockEl = document.getElementById('buyNowStockText');
+        var thumbEl = document.getElementById('buyNowThumb');
+        var qtyInput = document.getElementById('buyNowQtyInput');
+        var submitBtn = document.getElementById('buyNowConfirmBtn');
+
+        if (idInput) idInput.value = productId;
+        if (nameEl) nameEl.textContent = name;
+        if (priceEl) priceEl.textContent = priceText;
+        if (thumbEl) {
+            thumbEl.src = image;
+            thumbEl.alt = name;
+        }
+
+        var maxQty = Math.max(1, Math.min(99, stock));
+        if (qtyInput) {
+            qtyInput.value = '1';
+            qtyInput.setAttribute('min', '1');
+            qtyInput.setAttribute('max', String(maxQty));
+            qtyInput.setAttribute('data-max', String(stock));
+            qtyInput.setCustomValidity('');
+            qtyInput.disabled = stock <= 0;
+        }
+        if (stockEl) {
+            stockEl.textContent = stock > 0 ? ('Còn ' + stock + ' sản phẩm trong kho') : 'Sản phẩm tạm hết hàng';
+        }
+        if (submitBtn) {
+            submitBtn.disabled = stock <= 0;
+        }
+
+        setBuyNowLimitNotice('');
+        updateBuyNowSubtotal();
+
+        if (window.bootstrap && window.bootstrap.Modal) {
+            window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        }
+    });
+
+    document.addEventListener('input', function (event) {
+        if (event.target && event.target.id === 'buyNowQtyInput') {
+            var qtyInput = event.target;
+            var max = parseInt(qtyInput.getAttribute('max'), 10) || 99;
+            var val = parseInt(qtyInput.value, 10);
+            if (!isNaN(val) && val > max) {
+                var warnMsg = maxStockWarningMessage(qtyInput, max);
+                qtyInput.value = String(max);
+                setBuyNowLimitNotice(warnMsg);
+                toast(warnMsg, 'warning');
+            } else {
+                setBuyNowLimitNotice('');
+            }
+            updateBuyNowSubtotal();
+        }
+    });
+
+    document.addEventListener('change', function (event) {
+        if (event.target && event.target.id === 'buyNowQtyInput') {
+            var qtyInput = event.target;
+            var min = parseInt(qtyInput.getAttribute('min'), 10) || 1;
+            var max = parseInt(qtyInput.getAttribute('max'), 10) || 99;
+            var val = parseInt(qtyInput.value, 10);
+            if (isNaN(val) || val < min) {
+                qtyInput.value = String(min);
+                setBuyNowLimitNotice('');
+            } else if (val > max) {
+                var warnMsg = maxStockWarningMessage(qtyInput, max);
+                qtyInput.value = String(max);
+                setBuyNowLimitNotice(warnMsg);
+                toast(warnMsg, 'warning');
+            }
+            updateBuyNowSubtotal();
         }
     });
 }());

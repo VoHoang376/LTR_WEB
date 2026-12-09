@@ -5,40 +5,132 @@ require_once __DIR__ . '/../Models/CartModel.php';
 require_once __DIR__ . '/../Models/OrderModel.php';
 
 /**
- * Đặt hàng:
- * - Người chưa đăng nhập khi đặt hàng bắt buộc phải đăng nhập bằng tài khoản Thành viên (role = 1).
- * - Quản trị viên (role = 0) và Nhân viên CSKH (role = 2) bị chặn 403 (không được đặt hàng).
- * - Giá và tồn kho được OrderModel kiểm tra lại từ CSDL bên trong transaction.
+ * Đặt hàng (hỗ trợ cả Thanh toán từ Giỏ hàng và Mua ngay độc lập):
+ * - Người chưa đăng nhập bắt buộc đăng nhập bằng tài khoản Thành viên (role = 1).
+ * - Quản trị viên (role = 0) và Nhân viên CSKH (role = 2) bị chặn 403.
+ * - Khi Mua ngay (mode=buy_now), chỉ thanh toán đúng sản phẩm & số lượng vừa chọn,
+ *   giữ nguyên toàn bộ giỏ hàng hiện tại của khách hàng.
+ * - Giá và tồn kho luôn được OrderModel kiểm tra lại từ CSDL bên trong transaction.
  */
 class CheckoutController
 {
     /** Số giây tối thiểu giữa hai lần đặt hàng (chống gửi trùng). */
     const MIN_SECONDS_BETWEEN_ORDERS = 5;
 
+    private $productModel;
     private $cartModel;
     private $orderModel;
     private $member;
 
     public function __construct(PDO $db)
     {
+        $isBuyNowRequest = (($_GET['action'] ?? '') === 'buy-now')
+            || (($_GET['mode'] ?? '') === 'buy_now');
+        $redirectAfterLogin = $isBuyNowRequest
+            ? 'index.php?controller=product&action=index'
+            : 'index.php?controller=checkout&action=index';
+
         $this->member = Permission::requireMember(
             'Chỉ tài khoản Thành viên (Khách hàng) mới có quyền đặt hàng. Tài khoản Quản trị viên và Nhân viên CSKH không thực hiện đặt hàng.',
             'Vui lòng đăng nhập bằng tài khoản Thành viên (Khách hàng) để tiến hành đặt hàng.',
-            'index.php?controller=checkout&action=index'
+            $redirectAfterLogin
         );
 
-        $this->cartModel = new CartModel(new ProductModel($db));
+        $this->productModel = new ProductModel($db);
+        $this->cartModel = new CartModel($this->productModel);
         $this->orderModel = new OrderModel($db);
+    }
+
+    /** Tiếp nhận sản phẩm & số lượng Mua ngay rồi chuyển sang trang Thanh toán riêng. */
+    public function buyNow()
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !csrf_verify()) {
+            flash_set('cart', 'Phiên làm việc đã hết hạn, vui lòng thử lại.', 'danger');
+            redirect('index.php?controller=product&action=index');
+        }
+
+        $productId = (int) ($_POST['product_id'] ?? 0);
+        $quantity = max(1, (int) ($_POST['quantity'] ?? 1));
+
+        $product = $this->productModel->findById($productId);
+        if (!$product || (int) $product['status'] !== 1) {
+            flash_set('cart', 'Sản phẩm không tồn tại hoặc đã ngừng kinh doanh.', 'danger');
+            redirect('index.php?controller=product&action=index');
+        }
+
+        $backUrl = 'index.php?controller=product&action=show&slug=' . rawurlencode($product['slug']);
+        $stock = (int) $product['stock'];
+
+        if ($stock <= 0) {
+            flash_set('cart', 'Sản phẩm "' . $product['name'] . '" hiện đã hết hàng.', 'danger');
+            redirect($backUrl);
+        }
+        if ($quantity > CartModel::MAX_QUANTITY) {
+            flash_set('cart', 'Mỗi sản phẩm chỉ được đặt tối đa ' . CartModel::MAX_QUANTITY . ' sản phẩm.', 'danger');
+            redirect($backUrl);
+        }
+        if ($quantity > $stock) {
+            flash_set('cart', 'Sản phẩm "' . $product['name'] . '" chỉ còn ' . $stock . ' trong kho.', 'danger');
+            redirect($backUrl);
+        }
+
+        $_SESSION['buy_now'] = [
+            'product_id' => (int) $product['id'],
+            'quantity' => $quantity,
+        ];
+
+        redirect('index.php?controller=checkout&action=index&mode=buy_now');
     }
 
     public function index()
     {
         $user = $this->member;
+        $isBuyNow = (($_GET['mode'] ?? ($_POST['mode'] ?? '')) === 'buy_now');
+        $buyNowBackUrl = 'index.php?controller=product&action=index';
 
-        $cart = $this->cartModel->detailed();
-        if ($cart['distinct'] === 0) {
-            flash_set('cart', 'Giỏ hàng đang trống, vui lòng chọn sản phẩm trước khi thanh toán.', 'warning');
-            redirect('index.php?controller=cart&action=index');
+        if ($isBuyNow) {
+            $buyNowSession = $_SESSION['buy_now'] ?? null;
+            if (!is_array($buyNowSession) || empty($buyNowSession['product_id'])) {
+                flash_set('cart', 'Phiên Mua ngay đã kết thúc, vui lòng chọn lại sản phẩm.', 'warning');
+                redirect('index.php?controller=product&action=index');
+            }
+
+            $product = $this->productModel->findById((int) $buyNowSession['product_id']);
+            if (!$product || (int) $product['status'] !== 1 || (int) $product['stock'] <= 0) {
+                unset($_SESSION['buy_now']);
+                flash_set('cart', 'Sản phẩm bạn chọn hiện đã hết hàng hoặc ngừng kinh doanh.', 'danger');
+                redirect('index.php?controller=product&action=index');
+            }
+
+            $qty = max(1, min(CartModel::MAX_QUANTITY, (int) ($buyNowSession['quantity'] ?? 1)));
+            $price = (float) $product['price'];
+            $lineTotal = round($price * $qty, 2);
+            $buyNowBackUrl = 'index.php?controller=product&action=show&slug=' . rawurlencode($product['slug']);
+
+            $cart = [
+                'distinct' => 1,
+                'count' => $qty,
+                'subtotal' => $lineTotal,
+                'items' => [[
+                    'product' => $product,
+                    'quantity' => $qty,
+                    'price' => $price,
+                    'line_total' => $lineTotal,
+                    'stock' => (int) $product['stock'],
+                    'in_stock' => (int) $product['stock'] >= $qty,
+                ]],
+            ];
+            $checkoutItems = [[
+                'product_id' => (int) $product['id'],
+                'quantity' => $qty,
+            ]];
+        } else {
+            $cart = $this->cartModel->detailed();
+            if ($cart['distinct'] === 0) {
+                flash_set('cart', 'Giỏ hàng đang trống, vui lòng chọn sản phẩm trước khi thanh toán.', 'warning');
+                redirect('index.php?controller=cart&action=index');
+            }
+            $checkoutItems = $this->cartModel->itemsForCheckout();
         }
 
         $errors = [];
@@ -75,7 +167,7 @@ class CheckoutController
                 foreach ($cart['items'] as $item) {
                     if ($item['quantity'] > $item['stock']) {
                         $errors['form'] = 'Sản phẩm "' . $item['product']['name'] . '" chỉ còn '
-                            . $item['stock'] . ' trong kho. Vui lòng cập nhật giỏ hàng.';
+                            . $item['stock'] . ' trong kho. Vui lòng chọn lại số lượng phù hợp.';
                         break;
                     }
                 }
@@ -93,10 +185,15 @@ class CheckoutController
                             'payment_method' => (int) $old['payment_method'],
                             'note' => $old['note'],
                         ],
-                        $this->cartModel->itemsForCheckout()
+                        $checkoutItems
                     );
 
-                    $this->cartModel->clear();
+                    if ($isBuyNow) {
+                        unset($_SESSION['buy_now']);
+                    } else {
+                        $this->cartModel->clear();
+                    }
+
                     $_SESSION['last_order_at'] = time();
                     $_SESSION['last_order_id'] = $orderId;
 
@@ -109,9 +206,9 @@ class CheckoutController
             }
         }
 
-        $pageTitle = 'Thanh toán';
+        $pageTitle = $isBuyNow ? 'Mua ngay – Thanh toán' : 'Thanh toán';
         $metaDescription = 'Xác nhận thông tin giao hàng và đặt hàng tại ' . site_name() . '.';
-        $activeNav = 'cart';
+        $activeNav = $isBuyNow ? 'product' : 'cart';
         $cartData = $cart;
 
         require __DIR__ . '/../Views/Frontends/checkout/index.php';

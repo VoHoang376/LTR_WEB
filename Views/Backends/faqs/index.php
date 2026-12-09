@@ -18,24 +18,24 @@ require __DIR__ . '/../../Layouts/Backend/header.php';
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
             <a href="index.php?controller=adminFaq&amp;action=index"
-               class="rounded-lg px-3 py-1.5 text-xs font-medium <?= $statusFilter === null ? 'bg-brand-500 text-white' : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50' ?>">
+                class="rounded-lg px-3 py-1.5 text-xs font-medium <?= $statusFilter === null ? 'bg-brand-500 text-white' : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50' ?>">
                 Tất cả (<?= (int) $allCount ?>)
             </a>
             <a href="index.php?controller=adminFaq&amp;action=index&amp;status=0"
-               class="rounded-lg px-3 py-1.5 text-xs font-medium <?= $statusFilter === 0 ? 'bg-amber-500 text-white' : 'border border-amber-200 bg-white text-amber-700 hover:bg-amber-50' ?>">
+                class="rounded-lg px-3 py-1.5 text-xs font-medium <?= $statusFilter === 0 ? 'bg-amber-500 text-white' : 'border border-amber-200 bg-white text-amber-700 hover:bg-amber-50' ?>">
                 Chờ trả lời (<?= (int) $pendingCount ?>)
             </a>
             <a href="index.php?controller=adminFaq&amp;action=index&amp;status=1"
-               class="rounded-lg px-3 py-1.5 text-xs font-medium <?= $statusFilter === 1 ? 'bg-emerald-600 text-white' : 'border border-emerald-200 bg-white text-emerald-700 hover:bg-emerald-50' ?>">
+                class="rounded-lg px-3 py-1.5 text-xs font-medium <?= $statusFilter === 1 ? 'bg-emerald-600 text-white' : 'border border-emerald-200 bg-white text-emerald-700 hover:bg-emerald-50' ?>">
                 Đang hiển thị (<?= (int) $publishedCount ?>)
             </a>
             <a href="index.php?controller=adminFaq&amp;action=index&amp;status=2"
-               class="rounded-lg px-3 py-1.5 text-xs font-medium <?= $statusFilter === 2 ? 'bg-gray-700 text-white' : 'border border-gray-200 bg-white text-gray-600 hover:bg-gray-50' ?>">
+                class="rounded-lg px-3 py-1.5 text-xs font-medium <?= $statusFilter === 2 ? 'bg-gray-700 text-white' : 'border border-gray-200 bg-white text-gray-600 hover:bg-gray-50' ?>">
                 Đã ẩn (<?= (int) $hiddenCount ?>)
             </a>
         </div>
         <a class="inline-flex items-center rounded-lg bg-brand-500 px-4 py-2 text-xs font-medium text-white hover:bg-brand-600"
-           href="index.php?controller=adminFaq&amp;action=create">
+            href="index.php?controller=adminFaq&amp;action=create">
             + Thêm câu hỏi mới
         </a>
     </div>
@@ -87,7 +87,7 @@ require __DIR__ . '/../../Layouts/Backend/header.php';
                                 <td class="px-4 py-3.5 text-right whitespace-nowrap">
                                     <div class="flex items-center justify-end gap-2">
                                         <a class="rounded border border-gray-200 px-2.5 py-1 text-xs font-medium text-brand-500 hover:bg-gray-50"
-                                           href="index.php?controller=adminFaq&amp;action=edit&amp;id=<?= (int) $faq['id'] ?>">
+                                            href="index.php?controller=adminFaq&amp;action=edit&amp;id=<?= (int) $faq['id'] ?>">
                                             Sửa
                                         </a>
                                         <?php if ($st === 1): ?>
@@ -110,7 +110,7 @@ require __DIR__ . '/../../Layouts/Backend/header.php';
                                             </form>
                                         <?php endif; ?>
                                         <form method="post" action="index.php?controller=adminFaq&amp;action=delete" class="inline"
-                                              data-confirm="Bạn có chắc muốn xóa vĩnh viễn câu hỏi này?">
+                                            data-confirm="Bạn có chắc muốn xóa vĩnh viễn câu hỏi này?">
                                             <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken) ?>">
                                             <input type="hidden" name="id" value="<?= (int) $faq['id'] ?>">
                                             <button class="rounded border border-red-200 px-2.5 py-1 text-xs text-red-600 hover:bg-red-50" type="submit">
