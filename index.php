@@ -136,9 +136,14 @@ if ($controller === 'cart') {
 
 if ($controller === 'checkout') {
     $resolvedAction = $action === '' ? 'index' : $action;
-    if (in_array($resolvedAction, ['index', 'success'], true)) {
+    $checkoutRoutes = [
+        'index' => 'index',
+        'buy-now' => 'buyNow',
+        'success' => 'success',
+    ];
+    if (isset($checkoutRoutes[$resolvedAction])) {
         require_once __DIR__ . '/Controllers/CheckoutController.php';
-        (new CheckoutController($db))->{$resolvedAction}();
+        (new CheckoutController($db))->{$checkoutRoutes[$resolvedAction]}();
         exit;
     }
 }

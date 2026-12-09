@@ -123,6 +123,64 @@ $cartJsVer = file_exists(__DIR__ . '/../../../Public/js/cart.js')
 </div>
 <?php endif; ?>
 
+<?php if (Permission::isMember()): ?>
+<div class="modal fade" id="buyNowModal" tabindex="-1" aria-labelledby="buyNowModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <form method="post" action="index.php?controller=checkout&amp;action=buy-now">
+                <?= csrf_field() ?>
+                <input type="hidden" name="product_id" id="buyNowProductId" value="">
+                <div class="modal-header border-0 pb-0">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle text-white"
+                              style="width: 38px; height: 38px; background: #ea580c;">
+                            <i class="bi bi-lightning-charge-fill fs-5" aria-hidden="true"></i>
+                        </span>
+                        <h2 class="modal-title h5 fw-bold mb-0" id="buyNowModalLabel">Mua ngay</h2>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body pt-3">
+                    <div class="d-flex align-items-center gap-3 p-2.5 rounded-3 bg-light border mb-3" style="padding: 0.75rem;">
+                        <img id="buyNowThumb" src="Public/img/no-image.svg" alt="" width="68" height="68"
+                             class="rounded-3 border bg-white object-fit-cover flex-shrink-0">
+                        <div class="min-w-0">
+                            <div class="fw-bold text-dark text-truncate-2" id="buyNowProductName"></div>
+                            <div class="price mt-1" id="buyNowUnitPrice"></div>
+                            <div class="small text-secondary mt-0.5" id="buyNowStockText"></div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 py-2">
+                        <label class="form-label fw-semibold mb-0" for="buyNowQtyInput">Chọn số lượng</label>
+                        <div class="input-group qty-group" style="width: 150px;">
+                            <button class="btn btn-outline-secondary" type="button" data-qty-step="-1" aria-label="Giảm số lượng">−</button>
+                            <input type="number" class="form-control text-center fw-semibold" id="buyNowQtyInput"
+                                   name="quantity" value="1" min="1" max="99" required>
+                            <button class="btn btn-outline-secondary" type="button" data-qty-step="1" aria-label="Tăng số lượng">+</button>
+                        </div>
+                    </div>
+                    <div id="buyNowLimitNotice" class="small text-danger text-end d-none mt-1" role="alert">
+                        <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i><span></span>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-between border-top pt-3 mt-2">
+                        <span class="text-secondary fw-medium">Tạm tính</span>
+                        <span class="price fs-5" id="buyNowSubtotal">0 đ</span>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-1">
+                    <button type="button" class="btn btn-soft" data-bs-dismiss="modal">Huỷ</button>
+                    <button type="submit" id="buyNowConfirmBtn" class="btn btn-buy-now px-4">
+                        <i class="bi bi-lightning-charge-fill me-1" aria-hidden="true"></i>Thanh toán ngay
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
+
 <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toast-container"></div>
 
 <script src="Public/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>

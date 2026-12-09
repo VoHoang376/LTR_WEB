@@ -415,6 +415,41 @@ body {
     font-weight: 600;
 }
 
+.btn-buy-now {
+    --bs-btn-bg: #ea580c;
+    --bs-btn-border-color: #ea580c;
+    --bs-btn-hover-bg: #c2410c;
+    --bs-btn-hover-border-color: #c2410c;
+    --bs-btn-active-bg: #9a3412;
+    --bs-btn-active-border-color: #9a3412;
+    --bs-btn-color: #fff;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-color: #fff;
+    font-weight: 600;
+}
+
+.card-action-btns {
+    display: flex;
+    gap: 0.45rem;
+    width: 100%;
+}
+
+.card-action-btns > form,
+.card-action-btns > .btn {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.card-action-btns > form > .btn {
+    width: 100%;
+}
+
+.card-action-btns .btn {
+    white-space: nowrap;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+}
+
 /* ------------------------------------------------------- product detail */
 .detail-gallery-main {
     background: #fff;

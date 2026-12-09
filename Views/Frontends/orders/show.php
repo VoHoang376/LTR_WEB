@@ -1,4 +1,5 @@
 <?php
+
 /** Chi tiết đơn hàng của thành viên: trạng thái, sản phẩm, thông tin nhận hàng. */
 require __DIR__ . '/../partials/header.php';
 
@@ -41,49 +42,49 @@ $stepLabels = [
                     <table class="table align-middle mb-0">
                         <caption class="visually-hidden">Chi tiết sản phẩm của đơn hàng <?= e($orderCode) ?></caption>
                         <thead>
-                        <tr>
-                            <th scope="col">Sản phẩm</th>
-                            <th scope="col" class="text-end">Đơn giá</th>
-                            <th scope="col" class="text-center">SL</th>
-                            <th scope="col" class="text-end">Thành tiền</th>
-                        </tr>
+                            <tr>
+                                <th scope="col">Sản phẩm</th>
+                                <th scope="col" class="text-end">Đơn giá</th>
+                                <th scope="col" class="text-center">SL</th>
+                                <th scope="col" class="text-end">Thành tiền</th>
+                            </tr>
                         </thead>
                         <tbody>
-                        <?php foreach ($items as $item): ?>
-                            <tr>
-                                <td>
-                                    <div class="d-flex align-items-center gap-2">
-                                        <img src="<?= e(upload_url($item['thumbnail'])) ?>"
-                                             alt="<?= e($item['product_name']) ?>" width="52" height="52"
-                                             class="rounded border object-fit-cover" loading="lazy">
-                                        <div>
-                                            <?php if (!empty($item['product_slug']) && (int) $item['product_status'] === 1): ?>
-                                                <a class="fw-semibold"
-                                                   href="index.php?controller=product&amp;action=show&amp;slug=<?= rawurlencode($item['product_slug']) ?>">
-                                                    <?= e($item['product_name']) ?>
-                                                </a>
-                                            <?php else: ?>
-                                                <span class="fw-semibold"><?= e($item['product_name']) ?></span>
-                                                <span class="d-block small text-secondary">Sản phẩm đã ngừng kinh doanh</span>
-                                            <?php endif; ?>
+                            <?php foreach ($items as $item): ?>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <img src="<?= e(upload_url($item['thumbnail'])) ?>"
+                                                alt="<?= e($item['product_name']) ?>" width="52" height="52"
+                                                class="rounded border object-fit-cover" loading="lazy">
+                                            <div>
+                                                <?php if (!empty($item['product_slug']) && (int) $item['product_status'] === 1): ?>
+                                                    <a class="fw-semibold"
+                                                        href="index.php?controller=product&amp;action=show&amp;slug=<?= rawurlencode($item['product_slug']) ?>">
+                                                        <?= e($item['product_name']) ?>
+                                                    </a>
+                                                <?php else: ?>
+                                                    <span class="fw-semibold"><?= e($item['product_name']) ?></span>
+                                                    <span class="d-block small text-secondary">Sản phẩm đã ngừng kinh doanh</span>
+                                                <?php endif; ?>
+                                            </div>
                                         </div>
-                                    </div>
-                                </td>
-                                <td class="text-end"><?= e(format_price($item['price'])) ?></td>
-                                <td class="text-center"><?= (int) $item['quantity'] ?></td>
-                                <td class="text-end fw-semibold">
-                                    <?= e(format_price((float) $item['price'] * (int) $item['quantity'])) ?>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
+                                    </td>
+                                    <td class="text-end"><?= e(format_price($item['price'])) ?></td>
+                                    <td class="text-center"><?= (int) $item['quantity'] ?></td>
+                                    <td class="text-end fw-semibold">
+                                        <?= e(format_price((float) $item['price'] * (int) $item['quantity'])) ?>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
                         </tbody>
                         <tfoot>
-                        <tr>
-                            <th scope="row" colspan="3" class="text-end">Tổng cộng</th>
-                            <td class="text-end">
-                                <span class="price"><?= e(format_price($order['total_amount'])) ?></span>
-                            </td>
-                        </tr>
+                            <tr>
+                                <th scope="row" colspan="3" class="text-end">Tổng cộng</th>
+                                <td class="text-end">
+                                    <span class="price"><?= e(format_price($order['total_amount'])) ?></span>
+                                </td>
+                            </tr>
                         </tfoot>
                     </table>
                 </div>
@@ -149,10 +150,10 @@ $stepLabels = [
                     <div class="panel-header">Thay đổi đơn hàng</div>
                     <div class="panel-body">
                         <p class="small text-secondary">
-                            Đơn hàng đang chờ xác nhận nên bạn có thể huỷ. Sau khi huỷ, tồn kho sẽ được hoàn lại.
+                            Đơn hàng đang chờ xác nhận nên bạn có thể huỷ. Sau khi huỷ, tiền sẽ được hoàn lại nếu đã chuyển khoản
                         </p>
                         <form method="post" action="index.php?controller=order&amp;action=cancel"
-                              data-confirm="Bạn chắc chắn muốn huỷ đơn hàng này?">
+                            data-confirm="Bạn chắc chắn muốn huỷ đơn hàng này?">
                             <?= csrf_field() ?>
                             <input type="hidden" name="order_id" value="<?= (int) $order['id'] ?>">
                             <button type="submit" class="btn btn-outline-danger w-100">

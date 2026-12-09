@@ -5,24 +5,28 @@ require __DIR__ . '/../partials/header.php';
 $fieldError = static function ($field) use ($errors) {
     return isset($errors[$field]) ? ' is-invalid' : '';
 };
+$isBuyNow = !empty($isBuyNow);
+$buyNowBackUrl = isset($buyNowBackUrl) ? $buyNowBackUrl : 'index.php?controller=product&action=index';
 ?>
 <div class="page-hero py-3">
     <div class="container">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb mb-0">
                 <li class="breadcrumb-item"><a href="index.php?controller=product&amp;action=index">Sản phẩm</a></li>
-                <li class="breadcrumb-item"><a href="index.php?controller=cart&amp;action=index">Giỏ hàng</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Thanh toán</li>
+                <?php if (!$isBuyNow): ?>
+                    <li class="breadcrumb-item"><a href="index.php?controller=cart&amp;action=index">Giỏ hàng</a></li>
+                <?php endif; ?>
+                <li class="breadcrumb-item active" aria-current="page"><?= $isBuyNow ? 'Mua ngay' : 'Thanh toán' ?></li>
             </ol>
         </nav>
     </div>
 </div>
 
 <div class="container mt-4">
-    <h1 class="h3 fw-bold mb-3">Thanh toán</h1>
+    <h1 class="h3 fw-bold mb-3"><?= $isBuyNow ? 'Mua ngay – Thanh toán' : 'Thanh toán' ?></h1>
 
     <div class="checkout-steps">
-        <span class="step is-done"><i class="bi bi-check2" aria-hidden="true"></i>Giỏ hàng</span>
+        <span class="step is-done"><i class="bi bi-check2" aria-hidden="true"></i><?= $isBuyNow ? 'Chọn số lượng' : 'Giỏ hàng' ?></span>
         <span class="step is-current"><i class="bi bi-2-circle" aria-hidden="true"></i>Thông tin giao hàng</span>
         <span class="step"><i class="bi bi-3-circle" aria-hidden="true"></i>Hoàn tất</span>
     </div>
@@ -36,8 +40,11 @@ $fieldError = static function ($field) use ($errors) {
     <div class="row g-4">
         <div class="col-lg-7">
             <form class="panel js-validate needs-validation" method="post" novalidate
-                  action="index.php?controller=checkout&amp;action=index">
+                  action="index.php?controller=checkout&amp;action=index<?= $isBuyNow ? '&amp;mode=buy_now' : '' ?>">
                 <?= csrf_field() ?>
+                <?php if ($isBuyNow): ?>
+                    <input type="hidden" name="mode" value="buy_now">
+                <?php endif; ?>
                 <div class="panel-header">Thông tin người nhận &amp; Địa chỉ giao hàng</div>
                 <div class="panel-body">
                     <div class="row g-3">
@@ -109,9 +116,15 @@ $fieldError = static function ($field) use ($errors) {
                         <button type="submit" class="btn btn-brand btn-lg">
                             <i class="bi bi-bag-check me-2" aria-hidden="true"></i>Đặt hàng
                         </button>
-                        <a class="btn btn-soft btn-lg" href="index.php?controller=cart&amp;action=index">
-                            <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Sửa giỏ hàng
-                        </a>
+                        <?php if ($isBuyNow): ?>
+                            <a class="btn btn-soft btn-lg" href="<?= e($buyNowBackUrl) ?>">
+                                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Quay lại sản phẩm
+                            </a>
+                        <?php else: ?>
+                            <a class="btn btn-soft btn-lg" href="index.php?controller=cart&amp;action=index">
+                                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Sửa giỏ hàng
+                            </a>
+                        <?php endif; ?>
                     </div>
                 </div>
             </form>
@@ -120,10 +133,16 @@ $fieldError = static function ($field) use ($errors) {
         <div class="col-lg-5">
             <div class="panel">
                 <div class="panel-header">
-                    <span>Đơn hàng của bạn</span>
+                    <span><?= $isBuyNow ? 'Sản phẩm Mua ngay' : 'Đơn hàng của bạn' ?></span>
                     <span class="badge badge-soft"><?= (int) $cartData['count'] ?> món</span>
                 </div>
                 <div class="panel-body">
+                    <?php if ($isBuyNow): ?>
+                        <div class="alert alert-info py-2 px-3 small mb-3">
+                            <i class="bi bi-lightning-charge-fill me-1" aria-hidden="true"></i>
+                            Chỉ thanh toán sản phẩm bên dưới — giỏ hàng hiện tại của bạn vẫn được giữ nguyên.
+                        </div>
+                    <?php endif; ?>
                     <ul class="list-unstyled mb-0">
                         <?php foreach ($cartData['items'] as $item): ?>
                             <li class="d-flex gap-2 py-2 border-bottom">
